@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Submit Match Result</h1>
+
+    <h2>{{ match.player1.username }} vs {{ match.player2.username }}</h2>
+
+    <p>
+        Tournament: {{ match.tournament.name }}
+    </p>
+
+    <p>
+        Round {{ match.round_number }}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <h3>Set 1</h3>
+
+        <div class="form-group">
+            {{ form.set1_player1.label_tag }}
+            {{ form.set1_player1 }}
+            {{ form.set1_player1.errors }}
+        </div>
+
+        <div class="form-group">
+            {{ form.set1_player2.label_tag }}
+            {{ form.set1_player2 }}
+            {{ form.set1_player2.errors }}
+        </div>
+
+        <h3>Set 2</h3>
+
+        <div class="form-group">
+            {{ form.set2_player1.label_tag }}
+            {{ form.set2_player1 }}
+            {{ form.set2_player1.errors }}
+        </div>
+
+        <div class="form-group">
+            {{ form.set2_player2.label_tag }}
+            {{ form.set2_player2 }}
+            {{ form.set2_player2.errors }}
+        </div>
+
+        <h3>Set 3 (if needed)</h3>
+
+        <div class="form-group">
+            {{ form.set3_player1.label_tag }}
+            {{ form.set3_player1 }}
+            {{ form.set3_player1.errors }}
+        </div>
+
+        <div class="form-group">
+            {{ form.set3_player2.label_tag }}
+            {{ form.set3_player2 }}
+            {{ form.set3_player2.errors }}
+        </div>
+
+        <button type="submit">
+            Submit Result
+        </button>
+    </form>
+
+    <p>
+        <a href="{% url 'tournament-matches' match.tournament.pk %}">
+            Back to Matches
+        </a>
+    </p>
+</div>
+{% endblock %}

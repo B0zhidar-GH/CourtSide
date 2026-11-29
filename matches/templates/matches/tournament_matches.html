@@ -1,0 +1,102 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Matches — {{ tournament.name }}</h1>
+
+    <p>
+        <a href="{% url 'tournament-detail' tournament.pk %}">
+            Back to Tournament
+        </a>
+    </p>
+
+    {% if user == tournament.organizer %}
+        <p>
+            <a href="{% url 'match-create' tournament.pk %}">
+                Schedule a Match
+            </a>
+        </p>
+    {% endif %}
+
+    {% if matches %}
+        {% regroup matches by round_number as rounds %}
+
+        {% for round in rounds %}
+            <section class="match-round">
+                <h2>Round {{ round.grouper }}</h2>
+
+                {% for match in round.list %}
+                    <article class="match-card">
+                        <h3>
+                            {% if match.player1 %}
+                                {{ match.player1.username }}
+                            {% else %}
+                                Player 1
+                            {% endif %}
+
+                            vs.
+
+                            {% if match.player2 %}
+                                {{ match.player2.username }}
+                            {% else %}
+                                Player 2
+                            {% endif %}
+                        </h3>
+
+                        {% if match.scheduled_at %}
+                            <p>
+                                Scheduled:
+                                {{ match.scheduled_at|date:"M d, Y, H:i" }}
+                            </p>
+                        {% else %}
+                            <p>Not scheduled yet</p>
+                        {% endif %}
+
+                        <p>
+                            Status: {{ match.get_status_display }}
+                        </p>
+
+                        {% if match.status == "completed" %}
+                            <h4>Final Score</h4>
+
+                            {% if match.sets.all %}
+                                <ul>
+                                    {% for set in match.sets.all %}
+                                        <li>
+                                            Set {{ set.set_number }}:
+                                            {{ set.player1_games }} -
+                                            {{ set.player2_games }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+
+                            {% if match.winner %}
+                                <p>
+                                    Winner: <strong>{{ match.winner.username }}</strong>
+                                </p>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if match.status != "completed" %}
+                            {% if user == match.player1 or user == match.player2 or user == tournament.organizer %}
+                                <p>
+                                    <a href="{% url 'match-result' match.pk %}">
+                                        Submit Result
+                                    </a>
+                                </p>
+                            {% endif %}
+                        {% endif %}
+                    </article>
+
+                    <hr>
+                {% endfor %}
+            </section>
+        {% endfor %}
+
+    {% else %}
+        <p>No matches have been scheduled for this tournament yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,12 +1,10 @@
 
 from django import forms
-from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db.models import Q
 
-from .models import Match
+from matches.models import Match, MatchSet
 from tournaments.models import TournamentRegistration
-
-
-User = get_user_model()
 
 
 class MatchForm(forms.ModelForm):
@@ -20,59 +18,232 @@ class MatchForm(forms.ModelForm):
             "scheduled_at",
         ]
 
-        labels = {
-            "player1": "First player",
-            "player2": "Second player",
-            "round_number": "Round number",
-            "scheduled_at": "Scheduled date and time",
-        }
-
-        help_texts = {
-            "player1": "Choose an approved tournament participant.",
-            "player2": "Choose a different approved participant.",
-            "round_number": "Enter the tournament round.",
-            "scheduled_at": "Choose when the match will be played.",
-        }
-
         widgets = {
             "scheduled_at": forms.DateTimeInput(
-                attrs={"type": "datetime-local"},
-                format="%Y-%m-%dT%H:%M",
+                attrs={"type": "datetime-local"}
             ),
         }
 
-    def __init__(self, *args, tournament, **kwargs):
+    def __init__(self, *args, tournament=None, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.tournament = tournament
 
-        approved_players = User.objects.filter(
-            tournament_registrations__tournament=tournament,
-            tournament_registrations__status=(
-                TournamentRegistration.Status.APPROVED
-            ),
-        ).distinct()
+        self.fields["player1"].required = True
+        self.fields["player2"].required = True
 
-        self.fields["player1"].queryset = approved_players
-        self.fields["player2"].queryset = approved_players
+        if tournament is not None:
+            approved_player_ids = (
+                TournamentRegistration.objects
+                .filter(
+                    tournament=tournament,
+                    status=TournamentRegistration.Status.APPROVED,
+                    player__is_active=True,
+                )
+                .values_list("player_id", flat=True)
+            )
 
-        self.fields["player1"].empty_label = "Select first player"
-        self.fields["player2"].empty_label = "Select second player"
+            player_model = Match._meta.get_field(
+                "player1"
+            ).remote_field.model
 
-        self.fields["scheduled_at"].input_formats = [
-            "%Y-%m-%dT%H:%M"
-        ]
+            self.fields["player1"].queryset = (
+                player_model.objects.filter(
+                    pk__in=approved_player_ids,
+                    is_active=True,
+                )
+            )
+
+            self.fields["player2"].queryset = (
+                player_model.objects.filter(
+                    pk__in=approved_player_ids,
+                    is_active=True,
+                )
+            )
 
     def clean(self):
         cleaned_data = super().clean()
 
         player1 = cleaned_data.get("player1")
         player2 = cleaned_data.get("player2")
+        round_number = cleaned_data.get("round_number")
 
         if player1 and player2 and player1 == player2:
             self.add_error(
                 "player2",
-                "The two players must be different."
+                "A player cannot play against themselves.",
             )
 
+        if self.tournament and round_number and player1 and player2:
+            existing_matches = Match.objects.filter(
+                tournament=self.tournament,
+                round_number=round_number,
+            ).exclude(pk=self.instance.pk)
+
+            for player in [player1, player2]:
+                already_scheduled = existing_matches.filter(
+                    Q(player1=player) | Q(player2=player)
+                ).exists()
+
+                if already_scheduled:
+                    raise ValidationError(
+                        f"{player.username} already has a match "
+                        f"in Round {round_number}."
+                    )
+
+        if round_number and round_number != 1:
+
+            self.add_error('round_number', 'Only Round 1 matches are scheduled manually!')
+
         return cleaned_data
+
+class MatchResultForm(forms.Form):
+    set1_player1 = forms.IntegerField(
+        min_value=0,
+        label="Set 1 — Player 1 games",
+    )
+    set1_player2 = forms.IntegerField(
+        min_value=0,
+        label="Set 1 — Player 2 games",
+    )
+
+    set2_player1 = forms.IntegerField(
+        min_value=0,
+        label="Set 2 — Player 1 games",
+    )
+    set2_player2 = forms.IntegerField(
+        min_value=0,
+        label="Set 2 — Player 2 games",
+    )
+
+    set3_player1 = forms.IntegerField(
+        min_value=0,
+        required=False,
+        label="Set 3 — Player 1 games",
+    )
+    set3_player2 = forms.IntegerField(
+        min_value=0,
+        required=False,
+        label="Set 3 — Player 2 games",
+    )
+
+    @staticmethod
+    def valid_set_score(player1_games, player2_games):
+
+        winner_games = max(player1_games, player2_games)
+        loser_games = min(player1_games, player2_games)
+
+        if winner_games == 6 and loser_games <= 4:
+            return True
+
+        if winner_games == 7 and loser_games in (5, 6):
+            return True
+
+        return False
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        set1 = (
+            cleaned_data.get("set1_player1"),
+            cleaned_data.get("set1_player2"),
+        )
+        set2 = (
+            cleaned_data.get("set2_player1"),
+            cleaned_data.get("set2_player2"),
+        )
+        set3 = (
+            cleaned_data.get("set3_player1"),
+            cleaned_data.get("set3_player2"),
+        )
+
+        if any(score is None for score in set1 + set2):
+            return cleaned_data
+
+        if (set3[0] is None) != (set3[1] is None):
+            raise ValidationError(
+                "Enter both third-set scores, or leave both blank."
+            )
+
+        scores = [set1, set2]
+
+        if set3[0] is not None:
+            scores.append(set3)
+
+        sets_won_player1 = 0
+        sets_won_player2 = 0
+
+        for set_number, (player1_games, player2_games) in enumerate(
+                scores,
+                start=1,
+        ):
+            if player1_games == player2_games:
+                raise ValidationError(
+                    f"Set {set_number} cannot end in a tie."
+                )
+
+            if not self.valid_set_score(player1_games, player2_games):
+                raise ValidationError(
+                    f"Set {set_number} has an invalid tennis score."
+                )
+
+            if player1_games > player2_games:
+                sets_won_player1 += 1
+            else:
+                sets_won_player2 += 1
+
+        if sets_won_player1 == 1 and sets_won_player2 == 1:
+            if len(scores) != 3:
+                raise ValidationError(
+                    "The match is tied at one set each. "
+                    "Enter the third set."
+                )
+
+        if sets_won_player1 == 2 or sets_won_player2 == 2:
+            if len(scores) == 3:
+                raise ValidationError(
+                    "The third set is not needed because a player "
+                    "already won the first two sets."
+                )
+
+        if sets_won_player1 < 2 and sets_won_player2 < 2:
+            raise ValidationError(
+                "The match must have a winner who wins two sets."
+            )
+
+        cleaned_data["set_scores"] = scores
+        cleaned_data["winner_number"] = (
+            1 if sets_won_player1 == 2 else 2
+        )
+
+        return cleaned_data
+
+    def save_result(self, match):
+        scores = self.cleaned_data["set_scores"]
+
+        winner_number = self.cleaned_data["winner_number"]
+
+        winner = (
+            match.player1
+            if winner_number == 1
+            else match.player2
+        )
+
+        MatchSet.objects.filter(match=match).delete()
+
+        for set_number, (player1_games, player2_games) in enumerate(
+            scores,
+            start=1,
+        ):
+            MatchSet.objects.create(
+                match=match,
+                set_number=set_number,
+                player1_games=player1_games,
+                player2_games=player2_games,
+            )
+
+        match.winner = winner
+        match.status = Match.Status.COMPLETED
+        match.save(update_fields=["winner", "status"])
+
+        return match

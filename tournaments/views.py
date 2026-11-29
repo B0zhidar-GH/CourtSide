@@ -1,6 +1,6 @@
 from lib2to3.fixes.fix_input import context
 
-from django.db.models import Model
+from django.db.models import Q, Count
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import (TemplateView, ListView, DetailView, CreateView,
                                   UpdateView, DeleteView, FormView)
@@ -25,11 +25,43 @@ class HomeView(TemplateView):
 
 
 class TournamentListView(ListView):
-
     model = Tournament
     template_name = 'tournaments/tournament_list.html'
     context_object_name = 'tournaments'
     ordering = ('start_date',)
+
+    def get_queryset(self):
+        return (
+            Tournament.objects
+            .annotate(
+                approved_player_count=Count(
+                    'registrations',
+                    filter=Q(
+                        registrations__status=TournamentRegistration.Status.APPROVED
+                    ),
+                )
+            )
+            .order_by('start_date')
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        tournaments = self.get_queryset()
+
+        if self.request.user.is_authenticated:
+            context['my_tournaments'] = tournaments.filter(
+                organizer=self.request.user
+            )
+
+            context['other_tournaments'] = tournaments.exclude(
+                organizer=self.request.user
+            )
+        else:
+            context['my_tournaments'] = Tournament.objects.none()
+            context['other_tournaments'] = tournaments
+
+        return context
 
 class TournamentDetailView(DetailView):
 
@@ -51,6 +83,13 @@ class TournamentDetailView(DetailView):
         context['registration'] = registration
 
         return context
+
+    def get_queryset(self):
+
+        return Tournament.objects.annotate(approved_players_count=
+                                           Count('registrations',
+                                                 filter=Q(registrations__status=
+                                                          TournamentRegistration.Status.APPROVED)))
 
 class TournamentCreateView(LoginRequiredMixin, CreateView):
 

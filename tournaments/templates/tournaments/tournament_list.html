@@ -1,38 +1,96 @@
+
 {% extends "base.html" %}
 
 {% block title %}Tournaments | CourtSide{% endblock %}
 
 {% block content %}
 <section>
-    <h2>Available Tournaments</h2>
+    <h2>Tournaments</h2>
 
     {% if user.is_authenticated %}
-        <a href="{% url 'tournament-create' %}">
-            Create Tournament
-        </a>
+        <p>
+            <a href="{% url 'tournament-create' %}" class="btn">
+                Create Tournament
+            </a>
+        </p>
+
+        <section>
+            <h3>My Tournaments</h3>
+
+            {% if my_tournaments %}
+                <div class="tournament-list">
+                    {% for tournament in my_tournaments %}
+                        <article class="tournament-card">
+                            <h4>{{ tournament.name }}</h4>
+
+                            <p>
+                                {{ tournament.location }}
+                                · {{ tournament.get_surface_display }}
+                            </p>
+
+                            <p>
+                                Status: {{ tournament.get_status_display }}
+                            </p>
+
+                            <p>
+                                Start date: {{ tournament.start_date }}
+                            </p>
+
+                            <p>
+                                Players:
+                                {{ tournament.approved_player_count }}
+                                / {{ tournament.max_players }}
+                            </p>
+
+                            <a href="{% url 'tournament-detail' tournament.pk %}">
+                                View Details
+                            </a>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>You haven't created any tournaments yet.</p>
+            {% endif %}
+        </section>
     {% endif %}
 
-    {% if tournaments %}
-        <div class="tournament-list">
-            {% for tournament in tournaments %}
-                <article class="tournament-card">
-                    <h3>
+    <section>
+        <h3>Other Tournaments</h3>
+
+        {% if other_tournaments %}
+            <div class="tournament-list">
+                {% for tournament in other_tournaments %}
+                    <article class="tournament-card">
+                        <h4>{{ tournament.name }}</h4>
+
+                        <p>
+                            {{ tournament.location }}
+                            · {{ tournament.get_surface_display }}
+                        </p>
+
+                        <p>
+                            Status: {{ tournament.get_status_display }}
+                        </p>
+
+                        <p>
+                            Start date: {{ tournament.start_date }}
+                        </p>
+
+                        <p>
+                            Players:
+                            {{ tournament.approved_player_count }}
+                            / {{ tournament.max_players }}
+                        </p>
+
                         <a href="{% url 'tournament-detail' tournament.pk %}">
-                            {{ tournament.name }}
+                            View Details
                         </a>
-                    </h3>
-
-                    <p>Location: {{ tournament.location }}</p>
-                    <p>Surface: {{ tournament.get_surface_display }}</p>
-                    <p>Status: {{ tournament.get_status_display }}</p>
-                    <p>Start: {{ tournament.start_date }}</p>
-                    <p>End: {{ tournament.end_date }}</p>
-                    <p>Maximum players: {{ tournament.max_players }}</p>
-                </article>
-            {% endfor %}
-        </div>
-    {% else %}
-        <p>No tournaments have been created yet.</p>
-    {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>There are no other tournaments at the moment.</p>
+        {% endif %}
+    </section>
 </section>
 {% endblock %}

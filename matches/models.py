@@ -1,7 +1,11 @@
+from tkinter.constants import CASCADE
+
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 from tournaments.models import Tournament
+
 
 
 class Match(models.Model):
@@ -10,6 +14,10 @@ class Match(models.Model):
         SCHEDULED = "scheduled", "Scheduled"
         IN_PROGRESS = "in_progress", "In progress"
         COMPLETED = "completed", "Completed"
+
+    '''class NextMatchSlot(models.TextChoices):
+        PLAYER1 = 'player1', 'Player 1'
+        PLAYER2 = 'player2', 'Player2'''
 
     tournament = models.ForeignKey( Tournament, on_delete=models.CASCADE, related_name="matches")
 
@@ -28,6 +36,18 @@ class Match(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.SCHEDULED)
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    '''next_match = models.ForeignKey('self', on_delete=models.SET_NULL,
+                                   #null=True, blank=True, related_name='previous_match')
+
+    #next_match_slot = models.CharField(max_length=10, choices=NextMatchSlot.choices, null=True, blank=True)'''
+
+    '''class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['next_match', 'next_match_slot'],
+                                    condition=Q(next_match__isnull=False),
+                                    name='unique_next_match_slot')
+        ]'''
 
     def __str__(self):
         return f"{self.tournament} - Round {self.round_number}"
@@ -48,3 +68,4 @@ class MatchSet(models.Model):
 
     def __str__(self):
         return f"Set {self.set_number} - {self.match}"
+

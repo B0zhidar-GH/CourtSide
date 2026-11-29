@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}{{ tournament.name }} | CourtSide{% endblock %}
@@ -6,15 +7,36 @@
 <section>
     <h2>{{ tournament.name }}</h2>
 
-    <p>{{ tournament.description }}</p>
+    <p>
+        {{ tournament.location }}
+        · {{ tournament.get_surface_display }}
+    </p>
 
-    <p>Location: {{ tournament.location }}</p>
-    <p>Surface: {{ tournament.get_surface_display }}</p>
     <p>Status: {{ tournament.get_status_display }}</p>
+
     <p>Start date: {{ tournament.start_date }}</p>
     <p>End date: {{ tournament.end_date }}</p>
-    <p>Maximum players: {{ tournament.max_players }}</p>
+
+    <p>
+        Players:
+        {{ tournament.approved_player_count }}
+        / {{ tournament.max_players }}
+    </p>
+
+    <p>
+        <a href="{% url 'tournament-matches' tournament.pk %}" class="btn">
+            View Matches
+        </a>
+    </p>
+</section>
+
+<section>
+    <h3>Tournament Details</h3>
+
+    <p>{{ tournament.description }}</p>
+
     <p>Organizer: {{ tournament.organizer.username }}</p>
+    <p>Maximum players: {{ tournament.max_players }}</p>
 </section>
 
 <section>
@@ -44,17 +66,29 @@
 <section>
     <h3>Organizer Actions</h3>
 
-    <a href="{% url 'tournament-registrations' tournament.pk %}">
-        View applicants
-    </a>
+    <p>
+        <a href="{% url 'tournament-registrations' tournament.pk %}">
+            View Applicants
+        </a>
+    </p>
 
-    <a href="{% url 'tournament-edit' tournament.pk %}">
-        Edit Tournament
-    </a>
+    <p>
+        <a href="{% url 'tournament-edit' tournament.pk %}">
+            Edit Tournament
+        </a>
+    </p>
 
-    <a href="{% url 'tournament-delete' tournament.pk %}">
-        Delete Tournament
-    </a>
+    <p>
+        <a href="{% url 'tournament-delete' tournament.pk %}">
+            Delete Tournament
+        </a>
+    </p>
+
+    <p>
+        <a href="{% url 'match-create' tournament.pk %}" class="btn">
+            Schedule a Match
+        </a>
+    </p>
 </section>
 {% endif %}
 
