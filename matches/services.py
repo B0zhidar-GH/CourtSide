@@ -34,5 +34,5 @@ def advance_tournament(tournament, round_number):
 
     for index in range(0, len(winners), 2):
 
-        Match.objects.filter(tournament=tournament, player1=winners[index],
+        Match.objects.create(tournament=tournament, player1=winners[index],
                              player2=winners[index + 1], round_number=next_round_number)

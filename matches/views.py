@@ -1,14 +1,17 @@
+from mimetypes import inited
 from multiprocessing import context
 
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
-from django.views.generic import CreateView, ListView, FormView
+from django.views.generic import CreateView, ListView, FormView, UpdateView
+from django.urls import reverse
+from pip._internal.utils import retry
 
 from tournaments.models import Tournament
-from .forms import MatchForm, MatchResultForm
-from .models import Match
+from .forms import MatchForm, MatchResultForm, MatchUpdateForm
+from .models import Match, MatchSet
 from .services import advance_tournament
 
 # Create your views here.
@@ -121,6 +124,8 @@ class MatchResultView(LoginRequiredMixin, FormView):
             if not self.match.player1 or not self.match.player2:
                 raise PermissionDenied('Both players must be assigned before submitting the result!')
 
+
+
         round_number = self.match.round_number
         tournament = self.match.tournament
 
@@ -129,3 +134,123 @@ class MatchResultView(LoginRequiredMixin, FormView):
         advance_tournament(tournament=tournament, round_number=round_number)
 
         return redirect('tournament-matches', pk=tournament.pk)
+
+    def get_form_kwargs(self):
+
+        kwargs = super().get_form_kwargs()
+        kwargs['match'] = self.match
+
+        return kwargs
+
+
+
+
+
+class MatchUpdateView(
+    LoginRequiredMixin,
+    UserPassesTestMixin,
+    UpdateView
+):
+    model = Match
+    form_class = MatchUpdateForm
+    template_name = "matches/match_update_form.html"
+    pk_url_kwarg = "match_pk"
+
+    def get_queryset(self):
+        return Match.objects.select_related(
+            "tournament",
+            "tournament__organizer",
+        )
+
+    def test_func(self):
+        match = self.get_object()
+        return match.tournament.organizer == self.request.user
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["tournament"] = self.object.tournament
+        return kwargs
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+
+        if self.object.status == Match.Status.COMPLETED:
+            form.fields["player1"].disabled = True
+            form.fields["player2"].disabled = True
+
+        return form
+
+    def get_initial(self):
+        initial = super().get_initial()
+
+        if self.object.status == Match.Status.COMPLETED:
+            sets = MatchSet.objects.filter(
+                match=self.object
+            ).order_by("set_number")
+
+            for match_set in sets:
+                number = match_set.set_number
+
+                initial[f"set{number}_player1"] = (
+                    match_set.player1_games
+                )
+                initial[f"set{number}_player2"] = (
+                    match_set.player2_games
+                )
+
+        return initial
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["match"] = self.object
+
+        if "result_form" not in context:
+            context["result_form"] = MatchResultForm(
+                initial=self.get_initial(), match=self.object
+            )
+
+        return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+
+        match_form = self.get_form()
+        result_form = MatchResultForm(request.POST, match=self.object)
+
+        match_valid = match_form.is_valid()
+
+        result_valid = True
+
+        if self.object.status == Match.Status.COMPLETED:
+            result_valid = result_form.is_valid()
+
+        if match_valid and result_valid:
+            return self.forms_valid(match_form, result_form)
+
+        return self.forms_invalid(match_form, result_form)
+
+    def forms_valid(self, match_form, result_form):
+        with transaction.atomic():
+            match = Match.objects.select_for_update().get(
+                pk=self.object.pk
+            )
+
+            match_form.instance = match
+            self.object = match_form.save()
+
+            if match.status == Match.Status.COMPLETED:
+                result_form.save_result(match)
+
+        return redirect(
+            "tournament-matches",
+            pk=self.object.tournament.pk,
+        )
+
+    def forms_invalid(self, match_form, result_form):
+        return self.render_to_response(
+            self.get_context_data(
+                form=match_form,
+                result_form=result_form,
+            )
+        )

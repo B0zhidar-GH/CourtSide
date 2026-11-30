@@ -13,6 +13,7 @@ class TournamentForm(forms.ModelForm):
             'description',
             'location',
             'surface',
+            'category',
             'start_date',
             'end_date',
             'max_players',

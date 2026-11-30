@@ -15,6 +15,13 @@ class Tournament(models.Model):
         ONGOING = "ongoing", "Ongoing"
         COMPLETED = "completed", "Completed"
 
+    class Category(models.IntegerChoices):
+        POINTS_250 = 250, '250 Series'
+        POINTS_500 = 500, '500 Series'
+        POINTS_1000 = 1000, '1000 Series'
+        POINTS_2000 = 2000, '2000 Series'
+
+
     name = models.CharField(max_length=100)
     description = models.TextField(max_length=1000, blank=True)
     location = models.CharField(max_length=100)
@@ -33,6 +40,8 @@ class Tournament(models.Model):
                                           related_name="joined_tournaments")
 
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.UPCOMING)
+
+    category = models.PositiveIntegerField(choices=Category.choices, default=Category.POINTS_250)
 
     created_at = models.DateTimeField(auto_now_add=True)
 

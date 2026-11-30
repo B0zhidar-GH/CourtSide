@@ -97,7 +97,119 @@ class MatchForm(forms.ModelForm):
 
         return cleaned_data
 
+
+
+
+
+
+
+class MatchUpdateForm(forms.ModelForm):
+
+    class Meta:
+        model = Match
+
+        fields = [
+            "player1",
+            "player2",
+            "scheduled_at",
+        ]
+
+        widgets = {
+            "scheduled_at": forms.DateTimeInput(
+                attrs={"type": "datetime-local"}
+            ),
+        }
+
+    def __init__(self, *args, tournament=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.tournament = tournament
+
+        if tournament is not None:
+            approved_player_ids = (
+                TournamentRegistration.objects
+                .filter(
+                    tournament=tournament,
+                    status=TournamentRegistration.Status.APPROVED,
+                    player__is_active=True,
+                )
+                .values_list("player_id", flat=True)
+            )
+
+            player_model = Match._meta.get_field(
+                "player1"
+            ).remote_field.model
+
+            self.fields["player1"].queryset = (
+                player_model.objects.filter(
+                    pk__in=approved_player_ids,
+                    is_active=True,
+                )
+            )
+
+            self.fields["player2"].queryset = (
+                player_model.objects.filter(
+                    pk__in=approved_player_ids,
+                    is_active=True,
+                )
+            )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        player1 = cleaned_data.get("player1")
+        player2 = cleaned_data.get("player2")
+
+        if player1 and player2 and player1 == player2:
+            self.add_error(
+                "player2",
+                "A player cannot play against themselves."
+            )
+
+        if self.tournament and player1 and player2:
+            existing_matches = Match.objects.filter(
+                tournament=self.tournament,
+                round_number=self.instance.round_number,
+            ).exclude(pk=self.instance.pk)
+
+            for player in [player1, player2]:
+                if existing_matches.filter(
+                    Q(player1=player) | Q(player2=player)
+                ).exists():
+                    raise ValidationError(
+                        f"{player.username} already has a match "
+                        f"in this round."
+                    )
+
+        return cleaned_data
+
+
+
+
+
+
+
+
+
+
+
+
 class MatchResultForm(forms.Form):
+
+    def __init__(self, *args, match=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if match is not None:
+
+            player1_name = (match.player1.get_full_name().strip() or match.player1.username)
+            player2_name = (match.player2.get_full_name().strip() or match.player2.username)
+
+            for number in range(1, 4):
+
+                self.fields[f'set{number}_player1'].label = (f"Set {number} - {player1_name}'s games")
+                self.fields[f'set{number}_player2'].label = (f"Set {number} - {player2_name}'s games")
+
+
     set1_player1 = forms.IntegerField(
         min_value=0,
         label="Set 1 — Player 1 games",
@@ -143,6 +255,12 @@ class MatchResultForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+
+        '''print("\n--- MATCH RESULT DEBUG ---")
+        print("Raw POST data:", self.data)
+        print("Set 1:", cleaned_data.get("set1_player1"), cleaned_data.get("set1_player2"))
+        print("Set 2:", cleaned_data.get("set2_player1"), cleaned_data.get("set2_player2"))
+        print("Set 3:", cleaned_data.get("set3_player1"), cleaned_data.get("set3_player2"))'''
 
         set1 = (
             cleaned_data.get("set1_player1"),
@@ -192,6 +310,10 @@ class MatchResultForm(forms.Form):
             else:
                 sets_won_player2 += 1
 
+            #print("SET COUNTS:", sets_won_player1, sets_won_player2)
+
+        #print("BEFORE THIRD-SET CHECK:", scores)
+
         if sets_won_player1 == 1 and sets_won_player2 == 1:
             if len(scores) != 3:
                 raise ValidationError(
@@ -199,11 +321,21 @@ class MatchResultForm(forms.Form):
                     "Enter the third set."
                 )
 
-        if sets_won_player1 == 2 or sets_won_player2 == 2:
+        '''if (
+                sets_won_player1 == 2 or sets_won_player2 == 2
+        ) and len(scores) == 2:
+            pass'''
+
+        if sets_won_player1 == 2 and sets_won_player2 == 0:
             if len(scores) == 3:
                 raise ValidationError(
-                    "The third set is not needed because a player "
-                    "already won the first two sets."
+                    "The third set is not needed. Player 1 already won 2 sets."
+                )
+
+        if sets_won_player2 == 2 and sets_won_player1 == 0:
+            if len(scores) == 3:
+                raise ValidationError(
+                    "The third set is not needed. Player 2 already won 2 sets."
                 )
 
         if sets_won_player1 < 2 and sets_won_player2 < 2:
@@ -215,6 +347,11 @@ class MatchResultForm(forms.Form):
         cleaned_data["winner_number"] = (
             1 if sets_won_player1 == 2 else 2
         )
+
+        '''print("SCORES:", scores)
+        print("PLAYER 1 SETS WON:", sets_won_player1)
+        print("PLAYER 2 SETS WON:", sets_won_player2)
+        print("NUMBER OF SETS:", len(scores))'''
 
         return cleaned_data
 

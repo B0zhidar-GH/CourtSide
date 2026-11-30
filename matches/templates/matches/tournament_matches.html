@@ -79,6 +79,14 @@
                             {% endif %}
                         {% endif %}
 
+                        {% if user == tournament.organizer %}
+                            <p>
+                                <a href="{% url 'match-edit' match.pk %}">
+                                    Edit Match
+                                </a>
+                            </p>
+                        {% endif %}
+
                         {% if match.status != "completed" %}
                             {% if user == match.player1 or user == match.player2 or user == tournament.organizer %}
                                 <p>

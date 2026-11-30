@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import RankingSeason, RankingEntry
+from .models import RankingSeason, RankingEntry, TournamentAward
 
 # Register your models here.
 
@@ -22,4 +22,15 @@ class RankingEntryAdmin(admin.ModelAdmin):
         'points',
         'matches_played',
         'wins',
+    )
+
+
+@admin.register(TournamentAward)
+class TournamentAwardAdmin(admin.ModelAdmin):
+    list_display = (
+        'season',
+        'tournament',
+        'player',
+        'points',
+        'position',
     )
