@@ -23,5 +23,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('', include('tournaments.urls')),
-    path('', include('matches.urls'))
+    path('', include('matches.urls')),
+    path('rankings/', include('rankings.urls')),
+    path('community/', include('community.urls')),
+    path('api/', include('tournaments.api_urls'))
 ]

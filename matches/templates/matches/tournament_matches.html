@@ -96,6 +96,62 @@
                                 </p>
                             {% endif %}
                         {% endif %}
+
+                        <hr>
+
+                        {# CORRECTION: Add a separate comment section for each match. #}
+                        <section class="match-comments">
+                            <h4>Match Discussion</h4>
+
+                            {% if user.is_authenticated %}
+                                <form method="post" action="{% url 'match_comment' match_pk=match.pk %}">
+                                    {% csrf_token %}
+                                    {{ comment_form.content.label_tag }}
+                                    {{ comment_form.content }}
+                                    {{ comment_form.content.errors }}
+
+                                    <button type="submit" class="btn btn-primary">
+                                        Post Comment
+                                    </button>
+                                </form>
+                            {% else %}
+                                <p>
+                                    <a href="{% url 'login' %}">Log in</a>
+                                    to comment.
+                                </p>
+                            {% endif %}
+
+                            {% for comment in match.comments.all %}
+                                <article class="mb-3">
+                                    <strong>
+                                        {% if comment.author.get_full_name %}
+                                            {{ comment.author.get_full_name }}
+                                        {% else %}
+                                            {{ comment.author.username }}
+                                        {% endif %}
+                                    </strong>
+
+                                    <small class="text-muted">
+                                        {{ comment.created_at|date:"d M Y, H:i" }}
+                                    </small>
+
+                                    <p>{{ comment.content|linebreaksbr }}</p>
+                                {% if user.is_authenticated and user == comment.author %}
+                                    <a href="{% url 'comment-edit' comment.pk %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                    <a href="{% url 'comment-delete' comment.pk %}"
+                                       class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </a>
+                                {% endif %}
+                                </article>
+                            {% empty %}
+                                <p>No comments yet.</p>
+                            {% endfor %}
+                        </section>
                     </article>
 
                     <hr>

@@ -28,7 +28,7 @@ class RankingEntry(models.Model):
         if self.matches_played == 0:
             return 0
 
-        return round((self.wins / self.losses) * 100, 1)
+        return round((self.wins / self.matches_played) * 100, 1)
 
     season = models.ForeignKey(RankingSeason, on_delete=models.CASCADE, related_name="entries")
 

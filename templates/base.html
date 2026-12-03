@@ -22,7 +22,7 @@
         <nav>
             <a href="{% url 'home' %}">Home</a>
             <a href="{% url 'tournament-list' %}">Tournaments</a>
-            <a href="#">Rankings</a>
+            <a href="{% url 'ranking-list' %}">Rankings</a>
 
             {% if user.is_authenticated %}
                 <a href="{% url 'profile' %}">My Profile</a>

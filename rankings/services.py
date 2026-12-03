@@ -167,4 +167,6 @@ def award_tournament_points(tournament):
 
         awarded.append(award)
 
+    update_season_statistics(season)
+
     return awarded

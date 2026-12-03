@@ -9,13 +9,16 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.views.decorators.http import require_POST
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 
 import tournaments
 #from django
 
 from .models import Tournament, TournamentRegistration
 from .forms import TournamentForm, TournamentRegistrationForm
+
+from community.models import Comment
+from community.forms import CommentForm
 
 # Create your views here.
 
@@ -81,6 +84,13 @@ class TournamentDetailView(DetailView):
             registration = None
 
         context['registration'] = registration
+
+        context["comments"] = self.object.comments.select_related("author").all()
+        context["comment_form"] = CommentForm()
+        context["comment_url"] = reverse(
+            "tournament_comment",
+            kwargs={"tournament_pk": self.object.pk}
+        )
 
         return context
 

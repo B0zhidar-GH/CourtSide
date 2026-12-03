@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ tournament.name }} | CourtSide{% endblock %}
@@ -28,6 +27,15 @@
             View Matches
         </a>
     </p>
+
+    {% if tournament.status == "completed" %}
+        <p>
+            <a href="{% url 'tournament-awards' tournament_pk=tournament.pk %}"
+               class="btn btn-success">
+                View Tournament Awards
+            </a>
+        </p>
+    {% endif %}
 </section>
 
 <section>
@@ -91,6 +99,8 @@
     </p>
 </section>
 {% endif %}
+
+{% include "community/comment_section.html" %}
 
 <p>
     <a href="{% url 'tournament-list' %}">

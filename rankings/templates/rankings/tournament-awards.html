@@ -1,0 +1,91 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tournament Awards | CourtSide{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <a href="{% url 'tournament-detail' tournament.pk %}"
+           class="text-decoration-none">
+            &larr; Back to Tournament
+        </a>
+    </div>
+
+    <div class="mb-4">
+        <span class="badge bg-success mb-2">Tournament Completed</span>
+
+        <h1>{{ tournament.name }}</h1>
+
+        <p class="text-muted">
+            Final standings and ranking points awarded to each player.
+        </p>
+
+        <p>
+            <strong>Category:</strong>
+            {{ tournament.get_category_display }}
+        </p>
+    </div>
+
+    <h2 class="h4 mb-3">Final Awards</h2>
+
+    {% if awards %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>Player</th>
+                        <th>Points Awarded</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for award in awards %}
+                        <tr>
+                            <td>
+                                {% if award.position == 1 %}
+                                    <strong>1st — Champion</strong>
+                                {% elif award.position == 2 %}
+                                    <strong>2nd — Runner-up</strong>
+                                {% elif award.position == 3 %}
+                                    3rd — Semi-finalist
+                                {% elif award.position == 4 %}
+                                    4th — Quarter-finalist
+                                {% else %}
+                                    {{ award.position }}th
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'player-ranking' player_pk=award.player.pk %}"
+                                   class="text-decoration-none">
+                                    {% if award.player.get_full_name %}
+                                        {{ award.player.get_full_name }}
+                                    {% else %}
+                                        {{ award.player.username }}
+                                    {% endif %}
+                                </a>
+                            </td>
+
+                            <td>
+                                <strong>{{ award.points }} pts</strong>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No awards have been recorded for this tournament yet.</p>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'ranking-list' %}" class="btn btn-primary">
+            View Player Rankings
+        </a>
+    </div>
+
+</div>
+{% endblock %}

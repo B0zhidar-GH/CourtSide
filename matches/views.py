@@ -9,10 +9,13 @@ from django.views.generic import CreateView, ListView, FormView, UpdateView
 from django.urls import reverse
 from pip._internal.utils import retry
 
+import community
 from tournaments.models import Tournament
 from .forms import MatchForm, MatchResultForm, MatchUpdateForm
 from .models import Match, MatchSet
 from .services import advance_tournament
+from rankings.services import award_tournament_points
+from community.forms import CommentForm
 
 # Create your views here.
 
@@ -72,6 +75,8 @@ class TournamentMatchesView(ListView):
         context = super().get_context_data(**kwargs)
         context['tournament'] = self.tournament
 
+        context['comment_form'] = CommentForm()
+
         return context
 
 class MatchResultView(LoginRequiredMixin, FormView):
@@ -112,36 +117,73 @@ class MatchResultView(LoginRequiredMixin, FormView):
         context["match"] = self.match
         return context
 
-    def form_valid(self, form):
-
-        with transaction.atomic():
-
-            self.match = Match.objects.select_for_update().get(pk=self.match.pk)
-
-            if self.match.status ==Match.Status.COMPLETED:
-                raise PermissionDenied('This match has already been completed!')
-
-            if not self.match.player1 or not self.match.player2:
-                raise PermissionDenied('Both players must be assigned before submitting the result!')
-
-
-
-        round_number = self.match.round_number
-        tournament = self.match.tournament
-
-        form.save_result(self.match)
-
-        advance_tournament(tournament=tournament, round_number=round_number)
-
-        return redirect('tournament-matches', pk=tournament.pk)
-
     def get_form_kwargs(self):
-
         kwargs = super().get_form_kwargs()
-        kwargs['match'] = self.match
-
+        kwargs["match"] = self.match
         return kwargs
 
+    def form_valid(self, form):
+        with transaction.atomic():
+            self.match = Match.objects.select_for_update().get(
+                pk=self.match.pk
+            )
+
+            if self.match.status == Match.Status.COMPLETED:
+                raise PermissionDenied(
+                    "This match has already been completed."
+                )
+
+            if not self.match.player1 or not self.match.player2:
+                raise PermissionDenied(
+                    "Both players must be assigned before submitting the result."
+                )
+
+            round_number = self.match.round_number
+            tournament = self.match.tournament
+
+            # CORRECTION: Save the result inside the transaction.
+            form.save_result(self.match)
+
+            # Advance the bracket after saving the result.
+            advance_tournament(tournament, round_number)
+
+            # CORRECTION: Check whether every tournament match is completed.
+            unfinished_matches = Match.objects.filter(
+                tournament=tournament
+            ).exclude(
+                status=Match.Status.COMPLETED
+            ).exists()
+
+            final_round = Match.objects.filter(
+                tournament=tournament
+            ).order_by(
+                "-round_number"
+            ).values_list(
+                "round_number",
+                flat=True
+            ).first()
+
+            if not unfinished_matches and final_round is not None:
+                final_matches = Match.objects.filter(
+                    tournament=tournament,
+                    round_number=final_round
+                )
+
+                # CORRECTION: Award points only when the last round
+                # contains exactly one completed final match.
+                if final_matches.count() == 1:
+                    tournament.status = Tournament.Status.COMPLETED
+                    tournament.save(update_fields=["status"])
+
+                    award_tournament_points(tournament)
+
+        if tournament.status == Tournament.Status.COMPLETED:
+            return redirect('tournament-awards', tournament_pk=tournament.pk)
+
+        return redirect(
+            "tournament-matches",
+            pk=tournament.pk
+        )
 
 
 
