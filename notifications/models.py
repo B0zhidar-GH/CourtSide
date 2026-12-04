@@ -1,4 +1,4 @@
-from tkinter.constants import CASCADE
+from django.db.models import CASCADE
 
 from django.db import models
 from django.conf import settings
