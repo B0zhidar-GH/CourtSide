@@ -1,3 +1,4 @@
+
 # Python
 __pycache__/
 *.py[cod]
@@ -18,3 +19,13 @@ db.sqlite3
 # Django generated files
 staticfiles/
 media/
+
+# Test and coverage files
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Build and distribution files
+build/
+dist/
+*.egg-info/

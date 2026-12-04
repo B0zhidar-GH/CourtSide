@@ -1,3 +1,4 @@
+
 from datetime import date
 
 from django.contrib.auth import get_user_model
@@ -13,14 +14,34 @@ from rankings.services import award_tournament_points
 User = get_user_model()
 
 
-class AwardTournamentPointsTests(TestCase):
+class AwardTournamentPointsTest(TestCase):
 
     def setUp(self):
-        self.player1 = User.objects.create_user(username="player1", password="testpassword123")
-        self.player2 = User.objects.create_user(username="player2", password="testpassword123")
-        self.player3 = User.objects.create_user(username="player3", password="testpassword123")
-        self.player4 = User.objects.create_user(username="player4", password="testpassword123")
-        self.organizer = User.objects.create_user(username="organizer", password="testpassword123")
+        self.player1 = User.objects.create_user(
+            username="player1",
+            email="player1@example.com",
+            password="testpassword123"
+        )
+        self.player2 = User.objects.create_user(
+            username="player2",
+            email="player2@example.com",
+            password="testpassword123"
+        )
+        self.player3 = User.objects.create_user(
+            username="player3",
+            email="player3@example.com",
+            password="testpassword123"
+        )
+        self.player4 = User.objects.create_user(
+            username="player4",
+            email="player4@example.com",
+            password="testpassword123"
+        )
+        self.organizer = User.objects.create_user(
+            username="organizer",
+            email="organizer@example.com",
+            password="testpassword123"
+        )
 
         self.season = RankingSeason.objects.create(
             name="2026 Season",
@@ -96,7 +117,10 @@ class AwardTournamentPointsTests(TestCase):
         advance_tournament(self.tournament, 1)
 
         self.assertFalse(
-            Match.objects.filter(tournament=self.tournament, round_number=2).exists()
+            Match.objects.filter(
+                tournament=self.tournament,
+                round_number=2
+            ).exists()
         )
 
     def test_points_are_awarded_to_correct_players(self):
@@ -115,7 +139,10 @@ class AwardTournamentPointsTests(TestCase):
         }
 
         for player, points in expected_points.items():
-            award = TournamentAward.objects.get(tournament=self.tournament, player=player)
+            award = TournamentAward.objects.get(
+                tournament=self.tournament,
+                player=player
+            )
             self.assertEqual(award.points, points)
 
     def test_ranking_entries_receive_points(self):
@@ -124,7 +151,10 @@ class AwardTournamentPointsTests(TestCase):
 
         award_tournament_points(self.tournament)
 
-        winner_entry = RankingEntry.objects.get(season=self.season, player=self.player1)
+        winner_entry = RankingEntry.objects.get(
+            season=self.season,
+            player=self.player1
+        )
 
         self.assertEqual(winner_entry.points, 250)
 
@@ -135,11 +165,19 @@ class AwardTournamentPointsTests(TestCase):
         award_tournament_points(self.tournament)
         award_tournament_points(self.tournament)
 
-        winner_entry = RankingEntry.objects.get(season=self.season, player=self.player1)
+        winner_entry = RankingEntry.objects.get(
+            season=self.season,
+            player=self.player1
+        )
 
         self.assertEqual(winner_entry.points, 250)
 
-        self.assertEqual(TournamentAward.objects.filter(tournament=self.tournament).count(),4)
+        self.assertEqual(
+            TournamentAward.objects.filter(
+                tournament=self.tournament
+            ).count(),
+            4
+        )
 
     def test_incomplete_tournament_cannot_receive_points(self):
         self.complete_round_one_and_create_final()
@@ -148,4 +186,8 @@ class AwardTournamentPointsTests(TestCase):
             award_tournament_points(self.tournament)
 
         self.assertEqual(
-            TournamentAward.objects.filter(tournament=self.tournament).count(),0)
+            TournamentAward.objects.filter(
+                tournament=self.tournament
+            ).count(),
+            0
+        )

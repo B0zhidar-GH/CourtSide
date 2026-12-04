@@ -20,6 +20,10 @@ from .forms import TournamentForm, TournamentRegistrationForm
 from community.models import Comment
 from community.forms import CommentForm
 
+from asgiref.sync import async_to_sync
+
+from notifications.tasks import send_notification
+
 # Create your views here.
 
 class HomeView(TemplateView):
@@ -96,7 +100,7 @@ class TournamentDetailView(DetailView):
 
     def get_queryset(self):
 
-        return Tournament.objects.annotate(approved_players_count=
+        return Tournament.objects.annotate(approved_player_count=
                                            Count('registrations',
                                                  filter=Q(registrations__status=
                                                           TournamentRegistration.Status.APPROVED)))
@@ -197,29 +201,55 @@ class TournamentRegistrationView(LoginRequiredMixin, UserPassesTestMixin, ListVi
 
         return context
 
+
+
 @login_required
 @require_POST
 def manage_registration(request, pk, registration_pk):
-
     tournament = get_object_or_404(Tournament, pk=pk)
 
     if tournament.organizer != request.user:
-        return HttpResponseForbidden('You are not allowed to manage this page!')
+        return HttpResponseForbidden(
+            'You are not allowed to manage this page!'
+        )
 
-    registration = get_object_or_404(TournamentRegistration,
-                                     pk=registration_pk, tournament=tournament)
+    registration = get_object_or_404(
+        TournamentRegistration,
+        pk=registration_pk,
+        tournament=tournament
+    )
 
     action = request.POST.get('action')
 
     if action == 'approve':
-        registration.status = 'approved'
-        registration.save()
+
+        approved_players = TournamentRegistration.objects.filter(
+            tournament=tournament,
+            status=TournamentRegistration.Status.APPROVED
+        ).count()
+
+        if approved_players >= tournament.max_players:
+            return redirect('tournament-registrations', pk=tournament.pk)
+
+        if registration.status != TournamentRegistration.Status.APPROVED:
+            registration.status = TournamentRegistration.Status.APPROVED
+            registration.save(update_fields=['status'])
+
+            async_to_sync(send_notification)(
+                registration.player_id,
+                'Your tournament application has been approved!'
+            )
 
     elif action == 'reject':
-        registration.status = 'rejected'
-        registration.save()
 
-    return redirect(
-        'tournament-registrations',
-        pk=tournament.pk
-    )
+        if registration.status != TournamentRegistration.Status.REJECTED:
+            registration.status = TournamentRegistration.Status.REJECTED
+            registration.save(update_fields=['status'])
+
+            async_to_sync(send_notification)(
+                registration.player_id,
+                'Your tournament application has been rejected.'
+            )
+
+    return redirect('tournament-registrations', pk=tournament.pk)
+

@@ -6,6 +6,8 @@ from django.conf import settings
 
 class Account(AbstractUser):
 
+    email = models.EmailField(unique=True)
+
     def __str__(self):
         return self.get_full_name().strip() or self.username
 

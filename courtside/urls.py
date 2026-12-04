@@ -26,5 +26,6 @@ urlpatterns = [
     path('', include('matches.urls')),
     path('rankings/', include('rankings.urls')),
     path('community/', include('community.urls')),
-    path('api/', include('tournaments.api_urls'))
+    path('api/', include('tournaments.api_urls')),
+    path('notifications/', include('notifications.urls'))
 ]
