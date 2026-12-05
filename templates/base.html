@@ -8,6 +8,9 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
+    <meta name="theme-color" content="#102b21">
+    <meta name="description" content="CourtSide — discover amateur tennis tournaments, follow matches, track rankings and connect with players.">
+
     <title>{% block title %}CourtSide{% endblock %}</title>
 </head>
 <body>
@@ -15,20 +18,18 @@
 <header>
     <div class="container">
         <h1>
-            <a href="{% url 'home' %}">CourtSide</a>
+            <a href="{% url 'home' %}">CourtSide<span style="color: #d7ed85;">.</span></a>
         </h1>
 
         <p>Your amateur tennis tournament community.</p>
 
-        <nav>
+        <nav aria-label="Main navigation">
             <a href="{% url 'home' %}">Home</a>
             <a href="{% url 'tournament-list' %}">Tournaments</a>
             <a href="{% url 'ranking-list' %}">Rankings</a>
 
             {% if user.is_authenticated %}
                 <a href="{% url 'profile' %}">My Profile</a>
-
-                {# CORRECTION: Added notifications navigation link. #}
                 <a href="{% url 'notification-list' %}">Notifications</a>
 
                 <form method="post" action="{% url 'logout' %}">
@@ -44,6 +45,14 @@
 </header>
 
 <main class="container">
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     {% block content %}
     {% endblock %}
 </main>
