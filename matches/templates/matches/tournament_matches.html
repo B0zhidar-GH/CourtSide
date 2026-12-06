@@ -1,166 +1,563 @@
 
 {% extends "base.html" %}
 
+{% block title %}Tournament Matches | CourtSide{% endblock %}
+
+{% block extra_css %}
+<style>
+    .matches-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 42px 20px 70px;
+    }
+
+    .matches-hero {
+        background: linear-gradient(135deg, #102b21, #24543b);
+        color: #fff;
+        border-radius: 20px;
+        padding: 34px;
+        margin-bottom: 30px;
+    }
+
+    .matches-eyebrow {
+        color: #c4df91;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+    }
+
+    .matches-hero h1 {
+        font-size: clamp(2rem, 5vw, 2.7rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 20px;
+    }
+
+    .matches-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .matches-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 17px;
+        border-radius: 9px;
+        background: #d3ec9d;
+        color: #173c2e;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .matches-button:hover {
+        background: #e1f4b8;
+        transform: translateY(-1px);
+    }
+
+    .matches-button.secondary {
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.25);
+        color: #fff;
+    }
+
+    .matches-button.secondary:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    .matches-round {
+        margin-top: 32px;
+    }
+
+    .matches-round-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #173c2e;
+        font-size: 1.35rem;
+        margin: 0 0 18px;
+    }
+
+    .matches-round-title::after {
+        content: "";
+        height: 1px;
+        flex: 1;
+        background: #dce6df;
+    }
+
+    .match-card {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 17px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 24px rgba(16, 43, 33, 0.045);
+    }
+
+    .match-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .match-card h3 {
+        color: #173c2e;
+        font-size: 1.25rem;
+        margin: 0;
+    }
+
+    .match-meta {
+        color: #718078;
+        font-size: 0.88rem;
+        line-height: 1.7;
+        margin: 10px 0 0;
+    }
+
+    .match-status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 30px;
+        background: #edf4ee;
+        color: #326044;
+        font-size: 0.78rem;
+        font-weight: 800;
+    }
+
+    .match-status.completed {
+        background: #e8f3d9;
+        color: #456b22;
+    }
+
+    .match-score {
+        background: #f6f9f6;
+        border: 1px solid #e6ede7;
+        border-radius: 12px;
+        padding: 17px;
+        margin: 20px 0;
+    }
+
+    .match-score h4 {
+        color: #244333;
+        font-size: 0.95rem;
+        margin: 0 0 12px;
+    }
+
+    .match-score ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .match-score li {
+        background: #fff;
+        border: 1px solid #e1e9e2;
+        border-radius: 8px;
+        padding: 8px 12px;
+        color: #31523e;
+        font-weight: 700;
+        font-size: 0.88rem;
+    }
+
+    .match-winner {
+        color: #38664b;
+        font-size: 0.92rem;
+        margin: 14px 0 0;
+    }
+
+    .match-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 18px 0 22px;
+    }
+
+    .match-action {
+        display: inline-block;
+        padding: 9px 14px;
+        border-radius: 8px;
+        background: #edf4ee;
+        color: #28563b;
+        font-size: 0.86rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+
+    .match-action:hover {
+        background: #dcebdd;
+    }
+
+    .match-action.primary {
+        background: #1d4935;
+        color: #fff;
+    }
+
+    .match-action.primary:hover {
+        background: #286346;
+    }
+
+    .match-comments {
+        border-top: 1px solid #e7eee8;
+        padding-top: 22px;
+        margin-top: 10px;
+    }
+
+    .match-comments h4 {
+        color: #244333;
+        font-size: 1.05rem;
+        margin: 0 0 17px;
+    }
+
+    .match-comment-form {
+        background: #f7faf7;
+        border: 1px solid #e5ece6;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    .match-comment-form label {
+        display: block;
+        color: #31523e;
+        font-weight: 700;
+        font-size: 0.88rem;
+        margin-bottom: 8px;
+    }
+
+    .match-comment-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 90px;
+        resize: vertical;
+        padding: 12px;
+        border: 1px solid #d8e2db;
+        border-radius: 9px;
+        background: #fff;
+        color: #183629;
+        font: inherit;
+        outline: none;
+    }
+
+    .match-comment-form textarea:focus {
+        border-color: #3c8059;
+        box-shadow: 0 0 0 3px rgba(60,128,89,0.12);
+    }
+
+    .match-comment-form button {
+        border: 0;
+        border-radius: 8px;
+        background: #1d4935;
+        color: #fff;
+        padding: 10px 16px;
+        font: inherit;
+        font-size: 0.87rem;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 12px;
+    }
+
+    .match-comment-form button:hover {
+        background: #286346;
+    }
+
+    .match-comment {
+        padding: 15px 0;
+        border-bottom: 1px solid #edf1ed;
+    }
+
+    .match-comment:last-child {
+        border-bottom: 0;
+    }
+
+    .match-comment-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 8px;
+    }
+
+    .match-comment-author {
+        color: #244333;
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+
+    .match-comment-date {
+        color: #87938b;
+        font-size: 0.78rem;
+    }
+
+    .match-comment p {
+        color: #52635a;
+        font-size: 0.9rem;
+        line-height: 1.65;
+        margin: 0 0 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .match-comment-links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .match-comment-links a {
+        color: #38664b;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .match-comment-links a:hover {
+        text-decoration: underline;
+    }
+
+    .match-empty {
+        background: #fff;
+        border: 1px dashed #cbd9ce;
+        border-radius: 15px;
+        padding: 35px 20px;
+        text-align: center;
+        color: #718078;
+    }
+
+    .match-empty h2 {
+        color: #244333;
+        font-size: 1.2rem;
+        margin: 0 0 8px;
+    }
+
+    .match-login-prompt {
+        color: #718078;
+        font-size: 0.9rem;
+        margin-bottom: 18px;
+    }
+
+    .match-login-prompt a {
+        color: #38664b;
+        font-weight: 800;
+    }
+
+    .match-comment-errors {
+        color: #a33232;
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+        .matches-page {
+            padding: 26px 14px 48px;
+        }
+
+        .matches-hero,
+        .match-card {
+            padding: 22px 18px;
+        }
+
+        .match-card-header {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>Matches — {{ tournament.name }}</h1>
+<div class="matches-page">
 
-    <p>
-        <a href="{% url 'tournament-detail' tournament.pk %}">
-            Back to Tournament
-        </a>
-    </p>
+    <header class="matches-hero">
+        <p class="matches-eyebrow">Tournament centre</p>
+        <h1>Matches — {{ tournament.name }}</h1>
 
-    {% if user == tournament.organizer %}
-        <p>
-            <a href="{% url 'match-create' tournament.pk %}">
-                Schedule a Match
+        <div class="matches-hero-actions">
+            <a class="matches-button secondary"
+               href="{% url 'tournament-detail' tournament.pk %}">
+                ← Back to Tournament
             </a>
-        </p>
-    {% endif %}
+
+            {% if user == tournament.organizer %}
+                <a class="matches-button"
+                   href="{% url 'match-create' tournament.pk %}">
+                    + Schedule a Match
+                </a>
+            {% endif %}
+        </div>
+    </header>
 
     {% if matches %}
         {% regroup matches by round_number as rounds %}
 
         {% for round in rounds %}
-            <section class="match-round">
-                <h2>Round {{ round.grouper }}</h2>
+            <section class="matches-round">
+                <h2 class="matches-round-title">
+                    Round {{ round.grouper }}
+                </h2>
 
                 {% for match in round.list %}
                     <article class="match-card">
-                        <h3>
-                            {% if match.player1 %}
-                                {{ match.player1.username }}
-                            {% else %}
-                                Player 1
-                            {% endif %}
 
-                            vs.
+                        <div class="match-card-header">
+                            <div>
+                                <h3>
+                                    {% if match.player1 %}
+                                        {{ match.player1.username }}
+                                    {% else %}
+                                        Player 1
+                                    {% endif %}
 
-                            {% if match.player2 %}
-                                {{ match.player2.username }}
-                            {% else %}
-                                Player 2
-                            {% endif %}
-                        </h3>
+                                    vs.
 
-                        {% if match.scheduled_at %}
-                            <p>
-                                Scheduled:
-                                {{ match.scheduled_at|date:"M d, Y, H:i" }}
-                            </p>
-                        {% else %}
-                            <p>Not scheduled yet</p>
-                        {% endif %}
+                                    {% if match.player2 %}
+                                        {{ match.player2.username }}
+                                    {% else %}
+                                        Player 2
+                                    {% endif %}
+                                </h3>
 
-                        <p>
-                            Status: {{ match.get_status_display }}
-                        </p>
+                                {% if match.scheduled_at %}
+                                    <p class="match-meta">
+                                        Scheduled:
+                                        {{ match.scheduled_at|date:"M d, Y, H:i" }}
+                                    </p>
+                                {% else %}
+                                    <p class="match-meta">
+                                        Not scheduled yet
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            <span class="match-status {% if match.status == 'completed' %}completed{% endif %}">
+                                {{ match.get_status_display }}
+                            </span>
+                        </div>
 
                         {% if match.status == "completed" %}
-                            <h4>Final Score</h4>
+                            <div class="match-score">
+                                <h4>Final Score</h4>
 
-                            {% if match.sets.all %}
-                                <ul>
-                                    {% for set in match.sets.all %}
-                                        <li>
-                                            Set {{ set.set_number }}:
-                                            {{ set.player1_games }} -
-                                            {{ set.player2_games }}
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                            {% endif %}
+                                {% if match.sets.all %}
+                                    <ul>
+                                        {% for set in match.sets.all %}
+                                            <li>
+                                                Set {{ set.set_number }}:
+                                                {{ set.player1_games }} -
+                                                {{ set.player2_games }}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
 
-                            {% if match.winner %}
-                                <p>
-                                    Winner: <strong>{{ match.winner.username }}</strong>
-                                </p>
-                            {% endif %}
+                                {% if match.winner %}
+                                    <p class="match-winner">
+                                        Winner:
+                                        <strong>{{ match.winner.username }}</strong>
+                                    </p>
+                                {% endif %}
+                            </div>
                         {% endif %}
 
-                        {% if user == tournament.organizer %}
-                            <p>
-                                <a href="{% url 'match-edit' match.pk %}">
+                        <div class="match-actions">
+                            {% if user == tournament.organizer %}
+                                <a class="match-action"
+                                   href="{% url 'match-edit' match.pk %}">
                                     Edit Match
                                 </a>
-                            </p>
-                        {% endif %}
+                            {% endif %}
 
-                        {% if match.status != "completed" %}
-                            {% if user == match.player1 or user == match.player2 or user == tournament.organizer %}
-                                <p>
-                                    <a href="{% url 'match-result' match.pk %}">
+                            {% if match.status != "completed" %}
+                                {% if user == match.player1 or user == match.player2 or user == tournament.organizer %}
+                                    <a class="match-action primary"
+                                       href="{% url 'match-result' match.pk %}">
                                         Submit Result
                                     </a>
-                                </p>
+                                {% endif %}
                             {% endif %}
-                        {% endif %}
+                        </div>
 
-                        <hr>
-
-                        {# CORRECTION: Add a separate comment section for each match. #}
                         <section class="match-comments">
                             <h4>Match Discussion</h4>
 
                             {% if user.is_authenticated %}
-                                <form method="post" action="{% url 'match_comment' match_pk=match.pk %}">
+                                <form class="match-comment-form"
+                                      method="post"
+                                      action="{% url 'match_comment' match_pk=match.pk %}">
                                     {% csrf_token %}
+
                                     {{ comment_form.content.label_tag }}
                                     {{ comment_form.content }}
-                                    {{ comment_form.content.errors }}
 
-                                    <button type="submit" class="btn btn-primary">
+                                    {% if comment_form.content.errors %}
+                                        <div class="match-comment-errors">
+                                            {{ comment_form.content.errors }}
+                                        </div>
+                                    {% endif %}
+
+                                    <button type="submit">
                                         Post Comment
                                     </button>
                                 </form>
                             {% else %}
-                                <p>
+                                <p class="match-login-prompt">
                                     <a href="{% url 'login' %}">Log in</a>
-                                    to comment.
+                                    to join the discussion.
                                 </p>
                             {% endif %}
 
                             {% for comment in match.comments.all %}
-                                <article class="mb-3">
-                                    <strong>
-                                        {% if comment.author.get_full_name %}
-                                            {{ comment.author.get_full_name }}
-                                        {% else %}
-                                            {{ comment.author.username }}
-                                        {% endif %}
-                                    </strong>
+                                <article class="match-comment">
+                                    <div class="match-comment-header">
+                                        <span class="match-comment-author">
+                                            {% if comment.author.get_full_name %}
+                                                {{ comment.author.get_full_name }}
+                                            {% else %}
+                                                {{ comment.author.username }}
+                                            {% endif %}
+                                        </span>
 
-                                    <small class="text-muted">
-                                        {{ comment.created_at|date:"d M Y, H:i" }}
-                                    </small>
+                                        <span class="match-comment-date">
+                                            {{ comment.created_at|date:"d M Y, H:i" }}
+                                        </span>
+                                    </div>
 
                                     <p>{{ comment.content|linebreaksbr }}</p>
-                                {% if user.is_authenticated and user == comment.author %}
-                                    <a href="{% url 'comment-edit' comment.pk %}"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Edit
-                                    </a>
 
-                                    <a href="{% url 'comment-delete' comment.pk %}"
-                                       class="btn btn-sm btn-outline-danger">
-                                        Delete
-                                    </a>
-                                {% endif %}
+                                    {% if user.is_authenticated and user == comment.author %}
+                                        <div class="match-comment-links">
+                                            <a href="{% url 'comment-edit' comment.pk %}">
+                                                Edit
+                                            </a>
+
+                                            <a href="{% url 'comment-delete' comment.pk %}">
+                                                Delete
+                                            </a>
+                                        </div>
+                                    {% endif %}
                                 </article>
                             {% empty %}
-                                <p>No comments yet.</p>
+                                <p class="match-meta">No comments yet.</p>
                             {% endfor %}
                         </section>
-                    </article>
 
-                    <hr>
+                    </article>
                 {% endfor %}
             </section>
         {% endfor %}
 
     {% else %}
-        <p>No matches have been scheduled for this tournament yet.</p>
+        <div class="match-empty">
+            <h2>No matches yet</h2>
+            <p>No matches have been scheduled for this tournament yet.</p>
+        </div>
     {% endif %}
+
 </div>
 {% endblock %}

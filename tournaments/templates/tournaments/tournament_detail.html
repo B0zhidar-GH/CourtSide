@@ -1,110 +1,501 @@
+
 {% extends "base.html" %}
 
 {% block title %}{{ tournament.name }} | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .td-page {
+        --td-green: #174d35;
+        --td-dark: #102b21;
+        --td-lime: #d7ed9b;
+        --td-muted: #68766d;
+        --td-border: #e3eae5;
+        padding: 18px 0 42px;
+    }
+
+    .td-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(125deg, #102b21, #216044);
+        color: white;
+        border-radius: 24px;
+        padding: 38px;
+        margin-bottom: 24px;
+    }
+
+    .td-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border: 1px solid rgba(255,255,255,.13);
+        border-radius: 50%;
+        right: -65px;
+        top: -105px;
+        box-shadow: 0 0 0 28px rgba(255,255,255,.035),
+                    0 0 0 56px rgba(255,255,255,.025);
+        pointer-events: none;
+    }
+
+    .td-eyebrow {
+        color: var(--td-lime);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+    }
+
+    .td-hero h1 {
+        position: relative;
+        z-index: 1;
+        font-size: clamp(2rem, 5vw, 3.3rem);
+        line-height: 1.1;
+        margin: 0 0 14px;
+        max-width: 760px;
+    }
+
+    .td-hero-location {
+        color: rgba(255,255,255,.78);
+        font-size: 1rem;
+        margin: 0 0 22px;
+    }
+
+    .td-status {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 30px;
+        padding: 7px 13px;
+        background: rgba(215,237,155,.16);
+        color: var(--td-lime);
+        font-size: .8rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+    }
+
+    .td-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 25px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .td-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 17px;
+        border-radius: 10px;
+        background: var(--td-lime);
+        color: var(--td-dark);
+        font-weight: 800;
+        text-decoration: none;
+        transition: transform .2s, background .2s;
+    }
+
+    .td-button:hover {
+        transform: translateY(-2px);
+        background: #e5f6b8;
+    }
+
+    .td-button-light {
+        background: rgba(255,255,255,.12);
+        color: white;
+        border: 1px solid rgba(255,255,255,.25);
+    }
+
+    .td-button-light:hover {
+        background: rgba(255,255,255,.2);
+    }
+
+    .td-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(260px, .9fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .td-main-column,
+    .td-side-column {
+        display: grid;
+        gap: 22px;
+    }
+
+    .td-card {
+        background: white;
+        border: 1px solid var(--td-border);
+        border-radius: 18px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(16,43,33,.035);
+    }
+
+    .td-card h2 {
+        color: var(--td-dark);
+        font-size: 1.25rem;
+        margin: 0 0 18px;
+    }
+
+    .td-description {
+        color: #536158;
+        line-height: 1.8;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .td-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+        margin-top: 22px;
+    }
+
+    .td-info-item {
+        background: #f5f8f5;
+        border-radius: 12px;
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .td-info-label {
+        display: block;
+        color: var(--td-muted);
+        font-size: .75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 6px;
+    }
+
+    .td-info-value {
+        color: var(--td-dark);
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .td-capacity {
+        margin-top: 20px;
+    }
+
+    .td-capacity-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--td-dark);
+        font-size: .9rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .td-progress {
+        height: 9px;
+        background: #e9eee9;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .td-progress-fill {
+        height: 100%;
+        background: #79a94c;
+        border-radius: 20px;
+        max-width: 100%;
+    }
+
+    .td-muted {
+        color: var(--td-muted);
+        line-height: 1.65;
+    }
+
+    .td-organizer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--td-dark);
+        font-weight: 700;
+    }
+
+    .td-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #eaf2e8;
+        color: var(--td-green);
+        font-weight: 800;
+    }
+
+    .td-registration-status {
+        display: block;
+        padding: 13px 15px;
+        border-radius: 11px;
+        background: #f1f6ec;
+        color: var(--td-green);
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .td-action-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .td-action-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 15px;
+        border: 1px solid var(--td-border);
+        border-radius: 11px;
+        color: var(--td-green);
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .2s, border-color .2s;
+    }
+
+    .td-action-link:hover {
+        background: #f3f7f2;
+        border-color: #b9cbbd;
+    }
+
+    .td-action-link-danger {
+        color: #a13d3d;
+    }
+
+    .td-back {
+        display: inline-block;
+        margin-top: 24px;
+        color: var(--td-green);
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .td-back:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 760px) {
+        .td-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .td-hero {
+            padding: 28px 23px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .td-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .td-card {
+            padding: 20px;
+        }
+
+        .td-hero-actions {
+            flex-direction: column;
+        }
+
+        .td-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section>
-    <h2>{{ tournament.name }}</h2>
+<div class="td-page">
 
-    <p>
-        {{ tournament.location }}
-        · {{ tournament.get_surface_display }}
-    </p>
+    <section class="td-hero">
+        <p class="td-eyebrow">CourtSide · Tournament</p>
 
-    <p>Status: {{ tournament.get_status_display }}</p>
+        <h1>{{ tournament.name }}</h1>
 
-    <p>Start date: {{ tournament.start_date }}</p>
-    <p>End date: {{ tournament.end_date }}</p>
-
-    <p>
-        Players:
-        {{ tournament.approved_player_count }}
-        / {{ tournament.max_players }}
-    </p>
-
-    <p>
-        <a href="{% url 'tournament-matches' tournament.pk %}" class="btn">
-            View Matches
-        </a>
-    </p>
-
-    {% if tournament.status == "completed" %}
-        <p>
-            <a href="{% url 'tournament-awards' tournament_pk=tournament.pk %}"
-               class="btn btn-success">
-                View Tournament Awards
-            </a>
+        <p class="td-hero-location">
+            {{ tournament.location }}
+            · {{ tournament.get_surface_display }}
         </p>
-    {% endif %}
-</section>
 
-<section>
-    <h3>Tournament Details</h3>
+        <span class="td-status">
+            {{ tournament.get_status_display }}
+        </span>
 
-    <p>{{ tournament.description }}</p>
-
-    <p>Organizer: {{ tournament.organizer.username }}</p>
-    <p>Maximum players: {{ tournament.max_players }}</p>
-</section>
-
-<section>
-    <h3>Tournament Registration</h3>
-
-    {% if user.is_authenticated %}
-        {% if registration %}
-            <p>
-                Your registration status:
-                <strong>{{ registration.get_status_display }}</strong>
-            </p>
-        {% else %}
-            <a href="{% url 'tournament-register' tournament.pk %}">
-                Apply to Join
+        <div class="td-hero-actions">
+            <a href="{% url 'tournament-matches' tournament.pk %}"
+               class="td-button">
+                View Matches
             </a>
-        {% endif %}
-    {% else %}
-        <p>
-            <a href="{% url 'login' %}">
-                Log in to register for this tournament
-            </a>
-        </p>
-    {% endif %}
-</section>
 
-{% if user.is_authenticated and user == tournament.organizer %}
-<section>
-    <h3>Organizer Actions</h3>
+            {% if tournament.status == "completed" %}
+                <a href="{% url 'tournament-awards' tournament_pk=tournament.pk %}"
+                   class="td-button td-button-light">
+                    View Tournament Awards
+                </a>
+            {% endif %}
+        </div>
+    </section>
 
-    <p>
-        <a href="{% url 'tournament-registrations' tournament.pk %}">
-            View Applicants
-        </a>
-    </p>
+    <div class="td-layout">
 
-    <p>
-        <a href="{% url 'tournament-edit' tournament.pk %}">
-            Edit Tournament
-        </a>
-    </p>
+        <div class="td-main-column">
 
-    <p>
-        <a href="{% url 'tournament-delete' tournament.pk %}">
-            Delete Tournament
-        </a>
-    </p>
+            <section class="td-card">
+                <h2>About this tournament</h2>
 
-    <p>
-        <a href="{% url 'match-create' tournament.pk %}" class="btn">
-            Schedule a Match
-        </a>
-    </p>
-</section>
-{% endif %}
+                {% if tournament.description %}
+                    <div class="td-description">{{ tournament.description }}</div>
+                {% else %}
+                    <p class="td-muted">
+                        No tournament description has been added yet.
+                    </p>
+                {% endif %}
 
-{% include "community/comment_section.html" %}
+                <div class="td-info-grid">
+                    <div class="td-info-item">
+                        <span class="td-info-label">Start date</span>
+                        <span class="td-info-value">
+                            {{ tournament.start_date|date:"M d, Y" }}
+                        </span>
+                    </div>
 
-<p>
-    <a href="{% url 'tournament-list' %}">
-        Back to Tournaments
+                    <div class="td-info-item">
+                        <span class="td-info-label">End date</span>
+                        <span class="td-info-value">
+                            {{ tournament.end_date|date:"M d, Y" }}
+                        </span>
+                    </div>
+
+                    <div class="td-info-item">
+                        <span class="td-info-label">Surface</span>
+                        <span class="td-info-value">
+                            {{ tournament.get_surface_display }}
+                        </span>
+                    </div>
+
+                    <div class="td-info-item">
+                        <span class="td-info-label">Maximum players</span>
+                        <span class="td-info-value">
+                            {{ tournament.max_players }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="td-capacity">
+                    <div class="td-capacity-heading">
+                        <span>Player capacity</span>
+                        <span>
+                            {{ tournament.approved_player_count }}
+                            / {{ tournament.max_players }}
+                        </span>
+                    </div>
+
+                    {% if tournament.max_players %}
+                        <div class="td-progress">
+                            <div class="td-progress-fill"
+                                 style="width: {% widthratio tournament.approved_player_count tournament.max_players 100 %}%;">
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="td-card">
+                <h2>Tournament organizer</h2>
+
+                <div class="td-organizer">
+                    <div class="td-avatar">
+                        {{ tournament.organizer.username|first|upper }}
+                    </div>
+
+                    <div>
+                        {{ tournament.organizer.username }}
+                        <div class="td-muted" style="font-size: .8rem; font-weight: 400;">
+                            Tournament organizer
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <aside class="td-side-column">
+
+            <section class="td-card">
+                <h2>Registration</h2>
+
+                {% if user.is_authenticated %}
+                    {% if registration %}
+                        <span class="td-registration-status">
+                            Your status: {{ registration.get_status_display }}
+                        </span>
+
+                        <p class="td-muted">
+                            You have already submitted a registration for this tournament.
+                        </p>
+                    {% else %}
+                        <p class="td-muted">
+                            Interested in competing? Apply to join this tournament.
+                        </p>
+
+                        <a href="{% url 'tournament-register' tournament.pk %}"
+                           class="td-button">
+                            Apply to Join
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <p class="td-muted">
+                        Log in to apply and take part in this tournament.
+                    </p>
+
+                    <a href="{% url 'login' %}" class="td-button">
+                        Log in to Register
+                    </a>
+                {% endif %}
+            </section>
+
+            {% if user.is_authenticated and user == tournament.organizer %}
+                <section class="td-card">
+                    <h2>Organizer tools</h2>
+
+                    <div class="td-action-list">
+                        <a href="{% url 'tournament-registrations' tournament.pk %}"
+                           class="td-action-link">
+                            View Applicants <span>→</span>
+                        </a>
+
+                        <a href="{% url 'tournament-edit' tournament.pk %}"
+                           class="td-action-link">
+                            Edit Tournament <span>→</span>
+                        </a>
+
+                        <a href="{% url 'match-create' tournament.pk %}"
+                           class="td-action-link">
+                            Schedule a Match <span>→</span>
+                        </a>
+
+                        <a href="{% url 'tournament-delete' tournament.pk %}"
+                           class="td-action-link td-action-link-danger">
+                            Delete Tournament <span>→</span>
+                        </a>
+                    </div>
+                </section>
+            {% endif %}
+
+        </aside>
+
+    </div>
+
+    <section class="td-card" style="margin-top: 22px;">
+        {% include "community/comment_section.html" %}
+    </section>
+
+    <a href="{% url 'tournament-list' %}" class="td-back">
+        ← Back to Tournaments
     </a>
-</p>
+
+</div>
 {% endblock %}

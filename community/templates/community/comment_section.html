@@ -1,54 +1,333 @@
-<section class="mt-4">
-    <h3>Comments</h3>
+
+<section class="cs-comments">
+    <style>
+        .cs-comments {
+            --cs-green: #174d35;
+            --cs-dark: #102b21;
+            --cs-muted: #68766d;
+            --cs-border: #e3eae5;
+            color: var(--cs-dark);
+        }
+
+        .cs-comments-header {
+            margin-bottom: 22px;
+        }
+
+        .cs-comments-header h2 {
+            font-size: 1.4rem;
+            color: var(--cs-dark);
+            margin: 0 0 6px;
+        }
+
+        .cs-comments-subtitle {
+            color: var(--cs-muted);
+            margin: 0;
+            font-size: .9rem;
+        }
+
+        .cs-comment-form-card {
+            background: #f5f8f5;
+            border: 1px solid var(--cs-border);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .cs-comment-form-card h3 {
+            font-size: 1rem;
+            margin: 0 0 15px;
+            color: var(--cs-dark);
+        }
+
+        .cs-comment-form p {
+            margin: 0 0 14px;
+        }
+
+        .cs-comment-form label {
+            display: block;
+            color: #263d30;
+            font-size: .88rem;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .cs-comment-form input,
+        .cs-comment-form textarea {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #dce5de;
+            border-radius: 10px;
+            background: white;
+            color: var(--cs-dark);
+            font: inherit;
+        }
+
+        .cs-comment-form textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .cs-comment-form input:focus,
+        .cs-comment-form textarea:focus {
+            outline: none;
+            border-color: #65934b;
+            box-shadow: 0 0 0 3px rgba(101,147,75,.13);
+        }
+
+        .cs-comment-form .helptext {
+            display: block;
+            color: var(--cs-muted);
+            font-size: .8rem;
+            margin-top: 5px;
+        }
+
+        .cs-comment-form .errorlist {
+            color: #b43e3e;
+            font-size: .85rem;
+            padding-left: 20px;
+        }
+
+        .cs-comment-submit {
+            border: none;
+            border-radius: 9px;
+            padding: 11px 18px;
+            background: var(--cs-green);
+            color: white;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+        .cs-comment-submit:hover {
+            background: #216044;
+            transform: translateY(-1px);
+        }
+
+        .cs-comment-login {
+            background: #f5f8f5;
+            border: 1px solid var(--cs-border);
+            border-radius: 13px;
+            padding: 17px 19px;
+            color: var(--cs-muted);
+            margin-bottom: 24px;
+        }
+
+        .cs-comment-login a {
+            color: var(--cs-green);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .cs-comment-login a:hover {
+            text-decoration: underline;
+        }
+
+        .cs-comment-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .cs-comment-card {
+            border: 1px solid var(--cs-border);
+            border-radius: 14px;
+            padding: 18px;
+            background: white;
+        }
+
+        .cs-comment-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .cs-comment-author {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .cs-comment-avatar {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #eaf2e8;
+            color: var(--cs-green);
+            font-weight: 800;
+        }
+
+        .cs-comment-author-name {
+            color: var(--cs-dark);
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .cs-comment-date {
+            display: block;
+            color: var(--cs-muted);
+            font-size: .77rem;
+            margin-top: 3px;
+        }
+
+        .cs-comment-content {
+            color: #435248;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .cs-comment-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .cs-comment-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 14px;
+            padding-top: 13px;
+            border-top: 1px solid #edf1ed;
+        }
+
+        .cs-comment-action {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: .8rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: background .2s;
+        }
+
+        .cs-comment-edit {
+            color: var(--cs-green);
+            background: #edf5eb;
+        }
+
+        .cs-comment-edit:hover {
+            background: #dfeddb;
+        }
+
+        .cs-comment-delete {
+            color: #a13d3d;
+            background: #fff0ed;
+        }
+
+        .cs-comment-delete:hover {
+            background: #fce0dc;
+        }
+
+        .cs-comments-empty {
+            text-align: center;
+            padding: 28px 18px;
+            background: #f8faf8;
+            border: 1px dashed #cbd8ce;
+            border-radius: 14px;
+            color: var(--cs-muted);
+        }
+
+        @media (max-width: 500px) {
+            .cs-comment-top {
+                flex-direction: column;
+            }
+
+            .cs-comment-card {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    <div class="cs-comments-header">
+        <h2>Community Discussion</h2>
+        <p class="cs-comments-subtitle">
+            Share your thoughts and connect with other players.
+        </p>
+    </div>
 
     {% if user.is_authenticated %}
-        <form method="post" action="{{ comment_url }}">
-            {% csrf_token %}
-            {{ comment_form.as_p }}
+        <div class="cs-comment-form-card">
+            <h3>Leave a comment</h3>
 
-            <button type="submit" class="btn btn-primary">
-                Post Comment
-            </button>
-        </form>
+            <form method="post"
+                  action="{{ comment_url }}"
+                  class="cs-comment-form">
+                {% csrf_token %}
+
+                {{ comment_form.as_p }}
+
+                <button type="submit" class="cs-comment-submit">
+                    Post Comment
+                </button>
+            </form>
+        </div>
     {% else %}
-        <p>
+        <div class="cs-comment-login">
             <a href="{% url 'login' %}">Log in</a>
-            to leave a comment.
-        </p>
+            to join the discussion and leave a comment.
+        </div>
     {% endif %}
 
-    <hr>
+    <div class="cs-comment-list">
+        {% for comment in comments %}
+            <article class="cs-comment-card">
+                <div class="cs-comment-top">
+                    <div class="cs-comment-author">
+                        <div class="cs-comment-avatar">
+                            {% if comment.author.get_full_name %}
+                                {{ comment.author.get_full_name|first|upper }}
+                            {% else %}
+                                {{ comment.author.username|first|upper }}
+                            {% endif %}
+                        </div>
 
-    {% for comment in comments %}
-        <article class="mb-3">
-            <strong>
-                {% if comment.author.get_full_name %}
-                    {{ comment.author.get_full_name }}
-                {% else %}
-                    {{ comment.author.username }}
+                        <div>
+                            <div class="cs-comment-author-name">
+                                {% if comment.author.get_full_name %}
+                                    {{ comment.author.get_full_name }}
+                                {% else %}
+                                    {{ comment.author.username }}
+                                {% endif %}
+                            </div>
+
+                            <time class="cs-comment-date"
+                                  datetime="{{ comment.created_at|date:'c' }}">
+                                {{ comment.created_at|date:"d M Y, H:i" }}
+                            </time>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cs-comment-content">
+                    {{ comment.content|linebreaksbr }}
+                </div>
+
+                {% if user.is_authenticated and user == comment.author %}
+                    <div class="cs-comment-actions">
+                        <a href="{% url 'comment-edit' comment.pk %}"
+                           class="cs-comment-action cs-comment-edit">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'comment-delete' comment.pk %}"
+                           class="cs-comment-action cs-comment-delete">
+                            Delete
+                        </a>
+                    </div>
                 {% endif %}
-            </strong>
-
-            <small class="text-muted">
-                {{ comment.created_at|date:"d M Y, H:i" }}
-            </small>
-
-            <p>{{ comment.content|linebreaksbr }}</p>
-
-            {% if user.is_authenticated and user == comment.author %}
-                {# CORRECTION: Only show management links to the comment author. #}
-                <a href="{% url 'comment-edit' comment.pk %}"
-                   class="btn btn-sm btn-outline-primary">
-                    Edit
-                </a>
-
-                <a href="{% url 'comment-delete' comment.pk %}"
-                   class="btn btn-sm btn-outline-danger">
-                    Delete
-                </a>
-            {% endif %}
-        </article>
-    {% empty %}
-        <p>No comments yet. Be the first to comment!</p>
-    {% endfor %}
+            </article>
+        {% empty %}
+            <div class="cs-comments-empty">
+                <strong>No comments yet.</strong>
+                <p>Be the first to start the conversation!</p>
+            </div>
+        {% endfor %}
+    </div>
 </section>

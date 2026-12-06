@@ -1,50 +1,228 @@
 
 {% extends "base.html" %}
 
+{% block extra_css %}
+<style>
+    .schedule-page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 20px 72px;
+    }
+
+    .schedule-card {
+        background: #fff;
+        border: 1px solid #e4ebe6;
+        border-radius: 20px;
+        padding: 36px;
+        box-shadow: 0 12px 35px rgba(16, 43, 33, 0.07);
+    }
+
+    .schedule-eyebrow {
+        color: #63836f;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .schedule-page h1 {
+        color: #102b21;
+        font-size: clamp(2rem, 5vw, 2.7rem);
+        margin: 0 0 10px;
+        letter-spacing: -0.04em;
+    }
+
+    .schedule-subtitle {
+        color: #718078;
+        margin: 0 0 28px;
+        line-height: 1.6;
+    }
+
+    .schedule-tournament {
+        background: #f0f6f1;
+        border: 1px solid #dce9df;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 28px;
+    }
+
+    .schedule-tournament span {
+        display: block;
+        color: #718078;
+        font-size: 0.8rem;
+        margin-bottom: 4px;
+    }
+
+    .schedule-tournament h2 {
+        color: #1d4935;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .schedule-page form {
+        display: grid;
+        gap: 20px;
+    }
+
+    .schedule-page .form-field {
+        display: grid;
+        gap: 8px;
+    }
+
+    .schedule-page label {
+        color: #244333;
+        font-weight: 700;
+        font-size: 0.92rem;
+    }
+
+    .schedule-page input,
+    .schedule-page select,
+    .schedule-page textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d8e2db;
+        border-radius: 10px;
+        background: #fbfdfb;
+        color: #183629;
+        font: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .schedule-page input:focus,
+    .schedule-page select:focus,
+    .schedule-page textarea:focus {
+        border-color: #3c8059;
+        box-shadow: 0 0 0 3px rgba(60, 128, 89, 0.12);
+    }
+
+    .schedule-page .help-text {
+        color: #78867e;
+        font-size: 0.83rem;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .schedule-page .field-errors,
+    .schedule-page .form-errors {
+        color: #a33232;
+        font-size: 0.88rem;
+    }
+
+    .schedule-page .form-errors {
+        background: #fff1f0;
+        border: 1px solid #f1ceca;
+        border-radius: 10px;
+        padding: 12px 16px;
+    }
+
+    .schedule-page ul.errorlist {
+        color: #a33232;
+        margin: 0;
+        padding-left: 20px;
+        font-size: 0.85rem;
+    }
+
+    .schedule-submit {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        padding: 14px 20px;
+        background: #1d4935;
+        color: #fff;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+        margin-top: 6px;
+    }
+
+    .schedule-submit:hover {
+        background: #286346;
+        transform: translateY(-1px);
+    }
+
+    .schedule-back {
+        display: inline-block;
+        margin-top: 24px;
+        color: #38664b;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .schedule-back:hover {
+        color: #102b21;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .schedule-page {
+            padding: 28px 14px 48px;
+        }
+
+        .schedule-card {
+            padding: 24px 18px;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="page-container">
-    <h1>Schedule a Match</h1>
+<div class="schedule-page">
+    <div class="schedule-card">
+        <p class="schedule-eyebrow">Tournament management</p>
+        <h1>Schedule a Match</h1>
+        <p class="schedule-subtitle">
+            Set up a new match and add it to your tournament schedule.
+        </p>
 
-    <h2>{{ view.tournament.name }}</h2>
+        <div class="schedule-tournament">
+            <span>Selected tournament</span>
+            <h2>{{ view.tournament.name }}</h2>
+        </div>
 
-    <form method="post">
-        {% csrf_token %}
+        <form method="post">
+            {% csrf_token %}
 
-        {% if form.non_field_errors %}
-            <div class="form-errors">
-                {{ form.non_field_errors }}
-            </div>
-        {% endif %}
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-        {% for field in form %}
-            <div class="form-field">
-                <label for="{{ field.id_for_label }}">
-                    {{ field.label }}
-                </label>
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
 
-                {{ field }}
+                    {{ field }}
 
-                {% if field.help_text %}
-                    <p class="help-text">
-                        {{ field.help_text }}
-                    </p>
-                {% endif %}
+                    {% if field.help_text %}
+                        <p class="help-text">
+                            {{ field.help_text }}
+                        </p>
+                    {% endif %}
 
-                {% if field.errors %}
-                    <div class="field-errors">
-                        {{ field.errors }}
-                    </div>
-                {% endif %}
-            </div>
-        {% endfor %}
+                    {% if field.errors %}
+                        <div class="field-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
 
-        <button type="submit">
-            Create Match
-        </button>
-    </form>
+            <button class="schedule-submit" type="submit">
+                Create Match
+            </button>
+        </form>
 
-    <a href="{% url 'tournament-detail' view.tournament.pk %}">
-        Back to tournament
-    </a>
+        <a class="schedule-back"
+           href="{% url 'tournament-detail' view.tournament.pk %}">
+            ← Back to tournament
+        </a>
+    </div>
 </div>
 {% endblock %}

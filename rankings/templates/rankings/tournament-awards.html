@@ -3,87 +3,343 @@
 
 {% block title %}Tournament Awards | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .awards-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 42px 20px 70px;
+    }
+
+    .awards-back {
+        display: inline-block;
+        color: #38664b;
+        font-weight: 700;
+        text-decoration: none;
+        margin-bottom: 25px;
+    }
+
+    .awards-back:hover {
+        color: #102b21;
+        text-decoration: underline;
+    }
+
+    .awards-hero {
+        background: linear-gradient(135deg, #102b21, #24543b);
+        color: #fff;
+        border-radius: 20px;
+        padding: 36px;
+        margin-bottom: 36px;
+    }
+
+    .awards-eyebrow {
+        color: #c4df91;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+    }
+
+    .awards-completed {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(211, 236, 157, 0.15);
+        border: 1px solid rgba(211, 236, 157, 0.35);
+        color: #d3ec9d;
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        margin-bottom: 17px;
+    }
+
+    .awards-hero h1 {
+        font-size: clamp(2rem, 5vw, 2.7rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 12px;
+    }
+
+    .awards-description {
+        color: #d0ddd4;
+        line-height: 1.65;
+        margin: 0 0 22px;
+        max-width: 620px;
+    }
+
+    .awards-category {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 4px;
+        background: rgba(255,255,255,0.09);
+        border: 1px solid rgba(255,255,255,0.13);
+        border-radius: 10px;
+        padding: 11px 15px;
+    }
+
+    .awards-category span {
+        color: #c4d2c8;
+        font-size: 0.75rem;
+    }
+
+    .awards-category strong {
+        color: #fff;
+        font-size: 0.92rem;
+    }
+
+    .awards-section-header {
+        margin-bottom: 18px;
+    }
+
+    .awards-section-header h2 {
+        color: #173c2e;
+        font-size: 1.45rem;
+        margin: 0 0 6px;
+    }
+
+    .awards-section-header p {
+        color: #718078;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .awards-table-card {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(16, 43, 33, 0.045);
+    }
+
+    .awards-table-scroll {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .awards-table {
+        width: 100%;
+        min-width: 550px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .awards-table thead {
+        background: #f0f6f1;
+    }
+
+    .awards-table th {
+        color: #31523e;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        padding: 17px 20px;
+        white-space: nowrap;
+    }
+
+    .awards-table td {
+        color: #52635a;
+        font-size: 0.92rem;
+        padding: 17px 20px;
+        border-top: 1px solid #edf1ed;
+    }
+
+    .awards-table tbody tr:hover {
+        background: #f9fbf9;
+    }
+
+    .award-position {
+        color: #31523e;
+        font-weight: 700;
+    }
+
+    .award-position.champion {
+        color: #8a691d;
+    }
+
+    .award-position.runner-up {
+        color: #687783;
+    }
+
+    .award-player {
+        color: #28563b;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .award-player:hover {
+        color: #102b21;
+        text-decoration: underline;
+    }
+
+    .award-points {
+        color: #456b22;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .awards-empty {
+        background: #fff;
+        border: 1px dashed #cbd9ce;
+        border-radius: 15px;
+        padding: 35px 24px;
+        color: #718078;
+        line-height: 1.6;
+    }
+
+    .awards-empty strong {
+        display: block;
+        color: #31523e;
+        margin-bottom: 5px;
+    }
+
+    .awards-footer {
+        margin-top: 30px;
+    }
+
+    .awards-rankings-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 19px;
+        border-radius: 9px;
+        background: #1d4935;
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .awards-rankings-button:hover {
+        background: #286346;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 600px) {
+        .awards-page {
+            padding: 26px 14px 48px;
+        }
+
+        .awards-hero {
+            padding: 25px 20px;
+        }
+
+        .awards-table th,
+        .awards-table td {
+            padding: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
+<div class="awards-page">
 
-    <div class="mb-4">
-        <a href="{% url 'tournament-detail' tournament.pk %}"
-           class="text-decoration-none">
-            &larr; Back to Tournament
-        </a>
-    </div>
+    <a href="{% url 'tournament-detail' tournament.pk %}"
+       class="awards-back">
+        &larr; Back to Tournament
+    </a>
 
-    <div class="mb-4">
-        <span class="badge bg-success mb-2">Tournament Completed</span>
+    <header class="awards-hero">
+        <p class="awards-eyebrow">Tournament results</p>
+
+        <span class="awards-completed">
+            ✓ Tournament Completed
+        </span>
 
         <h1>{{ tournament.name }}</h1>
 
-        <p class="text-muted">
+        <p class="awards-description">
             Final standings and ranking points awarded to each player.
         </p>
 
-        <p>
-            <strong>Category:</strong>
-            {{ tournament.get_category_display }}
-        </p>
-    </div>
-
-    <h2 class="h4 mb-3">Final Awards</h2>
-
-    {% if awards %}
-        <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Position</th>
-                        <th>Player</th>
-                        <th>Points Awarded</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for award in awards %}
-                        <tr>
-                            <td>
-                                {% if award.position == 1 %}
-                                    <strong>1st — Champion</strong>
-                                {% elif award.position == 2 %}
-                                    <strong>2nd — Runner-up</strong>
-                                {% elif award.position == 3 %}
-                                    3rd — Semi-finalist
-                                {% elif award.position == 4 %}
-                                    4th — Quarter-finalist
-                                {% else %}
-                                    {{ award.position }}th
-                                {% endif %}
-                            </td>
-
-                            <td>
-                                <a href="{% url 'player-ranking' player_pk=award.player.pk %}"
-                                   class="text-decoration-none">
-                                    {% if award.player.get_full_name %}
-                                        {{ award.player.get_full_name }}
-                                    {% else %}
-                                        {{ award.player.username }}
-                                    {% endif %}
-                                </a>
-                            </td>
-
-                            <td>
-                                <strong>{{ award.points }} pts</strong>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="awards-category">
+            <span>Category</span>
+            <strong>{{ tournament.get_category_display }}</strong>
         </div>
-    {% else %}
-        <p>No awards have been recorded for this tournament yet.</p>
-    {% endif %}
+    </header>
 
-    <div class="mt-4">
-        <a href="{% url 'ranking-list' %}" class="btn btn-primary">
-            View Player Rankings
+    <section>
+        <div class="awards-section-header">
+            <h2>Final Awards</h2>
+            <p>Celebrating the players and their tournament achievements.</p>
+        </div>
+
+        {% if awards %}
+            <div class="awards-table-card">
+                <div class="awards-table-scroll">
+                    <table class="awards-table">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Player</th>
+                                <th>Points Awarded</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for award in awards %}
+                                <tr>
+                                    <td>
+                                        {% if award.position == 1 %}
+                                            <span class="award-position champion">
+                                                1st — Champion
+                                            </span>
+                                        {% elif award.position == 2 %}
+                                            <span class="award-position runner-up">
+                                                2nd — Runner-up
+                                            </span>
+                                        {% elif award.position == 3 %}
+                                            <span class="award-position">
+                                                3rd — Semi-finalist
+                                            </span>
+                                        {% elif award.position == 4 %}
+                                            <span class="award-position">
+                                                4th — Quarter-finalist
+                                            </span>
+                                        {% else %}
+                                            <span class="award-position">
+                                                {{ award.position }}th
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <a href="{% url 'player-ranking' player_pk=award.player.pk %}"
+                                           class="award-player">
+                                            {% if award.player.get_full_name %}
+                                                {{ award.player.get_full_name }}
+                                            {% else %}
+                                                {{ award.player.username }}
+                                            {% endif %}
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        <span class="award-points">
+                                            {{ award.points }} pts
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="awards-empty">
+                <strong>No awards recorded yet</strong>
+                No awards have been recorded for this tournament yet.
+            </div>
+        {% endif %}
+    </section>
+
+    <div class="awards-footer">
+        <a href="{% url 'ranking-list' %}"
+           class="awards-rankings-button">
+            View Player Rankings →
         </a>
     </div>
 

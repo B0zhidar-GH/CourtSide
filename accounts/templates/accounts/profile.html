@@ -1,20 +1,243 @@
+
 {% extends "base.html" %}
 
 {% block title %}My Profile | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .profile-page {
+        padding: 28px 0 45px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .profile-hero {
+        background: linear-gradient(125deg, #102b21, #216044);
+        color: white;
+        border-radius: 22px;
+        padding: 32px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 24px;
+    }
+
+    .profile-avatar {
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #d7ed9b;
+        color: #102b21;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .profile-eyebrow {
+        color: #d7ed9b;
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        margin: 0 0 7px;
+    }
+
+    .profile-hero h1 {
+        font-size: 2rem;
+        margin: 0 0 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-hero p:last-child {
+        color: rgba(255,255,255,.75);
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-card {
+        background: white;
+        border: 1px solid #e3eae5;
+        border-radius: 18px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 20px rgba(16,43,33,.035);
+    }
+
+    .profile-card h2 {
+        color: #102b21;
+        font-size: 1.25rem;
+        margin: 0 0 20px;
+    }
+
+    .profile-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .profile-info-item {
+        background: #f5f8f5;
+        padding: 16px;
+        border-radius: 12px;
+        min-width: 0;
+    }
+
+    .profile-info-label {
+        display: block;
+        color: #68766d;
+        font-size: .75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 7px;
+    }
+
+    .profile-info-value {
+        color: #173c2e;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-form p {
+        margin: 0 0 18px;
+    }
+
+    .profile-form label {
+        display: block;
+        color: #263d30;
+        font-size: .9rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .profile-form input,
+    .profile-form select,
+    .profile-form textarea {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #dce5de;
+        border-radius: 10px;
+        background: #fbfdfb;
+        color: #102b21;
+        font: inherit;
+        box-sizing: border-box;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .profile-form textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .profile-form input:focus,
+    .profile-form select:focus,
+    .profile-form textarea:focus {
+        outline: none;
+        border-color: #65934b;
+        box-shadow: 0 0 0 3px rgba(101,147,75,.13);
+    }
+
+    .profile-form .helptext {
+        display: block;
+        color: #77847b;
+        font-size: .8rem;
+        margin-top: 6px;
+    }
+
+    .profile-form .errorlist {
+        color: #b43e3e;
+        font-size: .85rem;
+        padding-left: 20px;
+    }
+
+    .profile-save {
+        border: none;
+        border-radius: 10px;
+        padding: 13px 22px;
+        background: #174d35;
+        color: white;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, transform .2s;
+    }
+
+    .profile-save:hover {
+        background: #216044;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 550px) {
+        .profile-hero {
+            padding: 24px 20px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .profile-hero h1 {
+            font-size: 1.65rem;
+        }
+
+        .profile-card {
+            padding: 22px 18px;
+        }
+
+        .profile-info {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section>
-    <h2>My Player Profile</h2>
+<div class="profile-page">
 
-    <p>Username: {{ user.username }}</p>
-    <p>Email: {{ user.email }}</p>
+    <section class="profile-hero">
+        <div class="profile-avatar">
+            {{ user.username|first|upper }}
+        </div>
 
-    <form method="post">
-        {% csrf_token %}
+        <div>
+            <p class="profile-eyebrow">Player account</p>
+            <h1>{{ user.username }}</h1>
+            <p>Manage your CourtSide player profile.</p>
+        </div>
+    </section>
 
-        {{ form.as_p }}
+    <section class="profile-card">
+        <h2>Account information</h2>
 
-        <button type="submit">Save Profile</button>
-    </form>
-</section>
+        <div class="profile-info">
+            <div class="profile-info-item">
+                <span class="profile-info-label">Username</span>
+                <span class="profile-info-value">{{ user.username }}</span>
+            </div>
+
+            <div class="profile-info-item">
+                <span class="profile-info-label">Email address</span>
+                <span class="profile-info-value">
+                    {{ user.email|default:"Not provided" }}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-card">
+        <h2>Edit player profile</h2>
+
+        <form method="post" class="profile-form">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="profile-save">
+                Save Profile
+            </button>
+        </form>
+    </section>
+
+</div>
 {% endblock %}

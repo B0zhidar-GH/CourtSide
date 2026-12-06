@@ -1,22 +1,174 @@
+
 {% extends "base.html" %}
 
 {% block title %}Log In | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .login-page {
+        min-height: 65vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 45px 15px;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 460px;
+        background: #fff;
+        border: 1px solid #e3eae5;
+        border-radius: 22px;
+        padding: 38px;
+        box-shadow: 0 12px 40px rgba(16, 43, 33, .07);
+    }
+
+    .login-eyebrow {
+        color: #65934b;
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+    }
+
+    .login-card h1 {
+        color: #102b21;
+        font-size: 2rem;
+        margin: 0 0 10px;
+    }
+
+    .login-subtitle {
+        color: #68766d;
+        line-height: 1.6;
+        margin: 0 0 28px;
+    }
+
+    .login-form p {
+        margin: 0 0 19px;
+    }
+
+    .login-form label {
+        display: block;
+        color: #263d30;
+        font-size: .9rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .login-form input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #dce5de;
+        border-radius: 10px;
+        background: #fbfdfb;
+        color: #102b21;
+        font: inherit;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .login-form input:focus {
+        outline: none;
+        border-color: #65934b;
+        box-shadow: 0 0 0 3px rgba(101, 147, 75, .13);
+    }
+
+    .login-form .helptext {
+        display: block;
+        color: #77847b;
+        font-size: .8rem;
+        margin-top: 6px;
+    }
+
+    .login-form ul.errorlist {
+        color: #b43e3e;
+        font-size: .85rem;
+        padding-left: 20px;
+        margin: 6px 0;
+    }
+
+    .login-form .errorlist.nonfield {
+        background: #fff2f0;
+        border: 1px solid #f1d2cd;
+        border-radius: 9px;
+        padding: 11px 14px 11px 30px;
+        margin-bottom: 18px;
+    }
+
+    .login-submit {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        margin-top: 5px;
+        background: #174d35;
+        color: white;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, transform .2s;
+    }
+
+    .login-submit:hover {
+        background: #216044;
+        transform: translateY(-1px);
+    }
+
+    .login-register {
+        text-align: center;
+        color: #68766d;
+        font-size: .9rem;
+        margin: 25px 0 0;
+    }
+
+    .login-register a {
+        color: #174d35;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .login-register a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+        .login-card {
+            padding: 27px 22px;
+        }
+
+        .login-card h1 {
+            font-size: 1.7rem;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section>
-    <h2>Log In</h2>
+<div class="login-page">
+    <section class="login-card">
+        <p class="login-eyebrow">Welcome back</p>
 
-    <form method="post">
-        {% csrf_token %}
+        <h1>Log in to CourtSide</h1>
 
-        {{ form.as_p }}
+        <p class="login-subtitle">
+            Sign in to follow tournaments, connect with players
+            and keep track of your matches.
+        </p>
 
-        <button type="submit">Log In</button>
-    </form>
+        <form method="post" class="login-form">
+            {% csrf_token %}
 
-    <p>
-        Don't have an account?
-        <a href="{% url 'register' %}">Register</a>
-    </p>
-</section>
+            {{ form.as_p }}
+
+            <button type="submit" class="login-submit">
+                Log In
+            </button>
+        </form>
+
+        <p class="login-register">
+            Don't have an account?
+            <a href="{% url 'register' %}">Create one</a>
+        </p>
+    </section>
+</div>
 {% endblock %}

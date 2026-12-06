@@ -1,57 +1,286 @@
 
 {% extends "base.html" %}
 
+{% block title %}Applicants | CourtSide{% endblock %}
+
+{% block extra_css %}
+<style>
+    .applicants-page {
+        max-width: 850px;
+        margin: 40px auto 65px;
+        padding: 0 18px;
+    }
+
+    .applicants-header {
+        background: linear-gradient(135deg, #173c2e, #286346);
+        color: #fff;
+        border-radius: 20px;
+        padding: clamp(25px, 5vw, 38px);
+        margin-bottom: 28px;
+        box-shadow: 0 12px 30px rgba(16, 43, 33, 0.12);
+    }
+
+    .applicants-eyebrow {
+        color: #c4dfc9;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+    }
+
+    .applicants-header h1 {
+        color: #fff;
+        font-size: clamp(1.7rem, 5vw, 2.3rem);
+        letter-spacing: -0.04em;
+        line-height: 1.2;
+        margin: 0 0 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .applicants-header p {
+        color: #dcebe0;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .applicants-list {
+        display: grid;
+        gap: 16px;
+    }
+
+    .applicant-card {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 15px;
+        padding: 22px 24px;
+        box-shadow: 0 5px 18px rgba(16, 43, 33, 0.04);
+    }
+
+    .applicant-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .applicant-card h2 {
+        color: #173c2e;
+        font-size: 1.15rem;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .applicant-status {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 30px;
+        padding: 6px 12px;
+        background: #f0f3f0;
+        color: #53665a;
+        font-size: 0.76rem;
+        font-weight: 800;
+    }
+
+    .applicant-status.pending {
+        background: #fff5df;
+        color: #92651c;
+    }
+
+    .applicant-status.approved {
+        background: #e8f5eb;
+        color: #28643c;
+    }
+
+    .applicant-status.rejected {
+        background: #fff0ee;
+        color: #a7433d;
+    }
+
+    .applicant-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        color: #718078;
+        font-size: 0.88rem;
+        line-height: 1.5;
+        margin-bottom: 18px;
+    }
+
+    .applicant-details strong {
+        color: #405b49;
+        font-weight: 700;
+    }
+
+    .applicant-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 16px;
+        border-top: 1px solid #edf1ed;
+    }
+
+    .applicant-actions button {
+        min-height: 40px;
+        padding: 10px 17px;
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .applicant-actions button:hover {
+        transform: translateY(-1px);
+    }
+
+    .applicant-approve {
+        background: #286346;
+    }
+
+    .applicant-approve:hover {
+        background: #1d4935;
+    }
+
+    .applicant-reject {
+        background: #bd443d;
+    }
+
+    .applicant-reject:hover {
+        background: #a93630;
+    }
+
+    .applicants-empty {
+        background: #fff;
+        border: 1px dashed #cbd9ce;
+        border-radius: 15px;
+        padding: 38px 24px;
+        text-align: center;
+        color: #718078;
+        line-height: 1.6;
+    }
+
+    .applicants-empty h2 {
+        color: #31523e;
+        font-size: 1.15rem;
+        margin: 0 0 8px;
+    }
+
+    .applicants-empty p {
+        margin: 0;
+    }
+
+    .applicants-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 25px;
+        color: #286346;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .applicants-back:hover {
+        color: #173c2e;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+        .applicant-card {
+            padding: 19px;
+        }
+
+        .applicant-actions {
+            flex-direction: column;
+        }
+
+        .applicant-actions button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="page-container">
-    <h1>Applicants for {{ tournament.name }}</h1>
+<div class="applicants-page">
+
+    <header class="applicants-header">
+        <p class="applicants-eyebrow">Tournament management</p>
+        <h1>Applicants</h1>
+        <p>Review applications for {{ tournament.name }} and manage player registrations.</p>
+    </header>
 
     {% if registrations %}
-        {% for registration in registrations %}
-            <section class="registration-card">
-                <h2>{{ registration.player.username }}</h2>
+        <div class="applicants-list">
+            {% for registration in registrations %}
+                <section class="applicant-card">
 
-                <p>
-                    Status:
-                    {{ registration.get_status_display }}
-                </p>
+                    <div class="applicant-card-top">
+                        <h2>{{ registration.player.username }}</h2>
 
-                <p>
-                    Applied:
-                    {{ registration.registered_at }}
-                </p>
+                        <span class="applicant-status {{ registration.status }}">
+                            {{ registration.get_status_display }}
+                        </span>
+                    </div>
 
-                {% if registration.status == "pending" %}
-                    <form
-                        method="post"
-                        action="{% url 'manage-registration' tournament.pk registration.pk %}"
-                    >
-                        {% csrf_token %}
+                    <div class="applicant-details">
+                        <span>
+                            <strong>Status:</strong>
+                            {{ registration.get_status_display }}
+                        </span>
 
-                        <button
-                            type="submit"
-                            name="action"
-                            value="approve"
+                        <span>
+                            <strong>Applied:</strong>
+                            {{ registration.registered_at }}
+                        </span>
+                    </div>
+
+                    {% if registration.status == "pending" %}
+                        <form
+                            method="post"
+                            action="{% url 'manage-registration' tournament.pk registration.pk %}"
+                            class="applicant-actions"
                         >
-                            Approve
-                        </button>
+                            {% csrf_token %}
 
-                        <button
-                            type="submit"
-                            name="action"
-                            value="reject"
-                        >
-                            Reject
-                        </button>
-                    </form>
-                {% endif %}
-            </section>
-        {% endfor %}
+                            <button
+                                type="submit"
+                                name="action"
+                                value="approve"
+                                class="applicant-approve"
+                            >
+                                Approve
+                            </button>
+
+                            <button
+                                type="submit"
+                                name="action"
+                                value="reject"
+                                class="applicant-reject"
+                            >
+                                Reject
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </section>
+            {% endfor %}
+        </div>
     {% else %}
-        <p>No players have applied yet.</p>
+        <div class="applicants-empty">
+            <h2>No applicants yet</h2>
+            <p>No players have applied to this tournament yet.</p>
+        </div>
     {% endif %}
 
-    <a href="{% url 'tournament-detail' tournament.pk %}">
-        Back to tournament
+    <a href="{% url 'tournament-detail' tournament.pk %}" class="applicants-back">
+        &larr; Back to tournament
     </a>
+
 </div>
 {% endblock %}

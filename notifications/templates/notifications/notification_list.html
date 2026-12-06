@@ -1,34 +1,248 @@
 
 {% extends "base.html" %}
 
+{% block title %}My Notifications | CourtSide{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notifications-page {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 48px 20px 72px;
+    }
+
+    .notifications-header {
+        margin-bottom: 30px;
+    }
+
+    .notifications-eyebrow {
+        color: #63836f;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+    }
+
+    .notifications-page h1 {
+        color: #102b21;
+        font-size: clamp(2rem, 5vw, 2.6rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 10px;
+    }
+
+    .notifications-subtitle {
+        color: #718078;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .notifications-list {
+        display: grid;
+        gap: 14px;
+    }
+
+    .notification-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 15px;
+        padding: 21px;
+        box-shadow: 0 6px 20px rgba(16, 43, 33, 0.04);
+        transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .notification-item:hover {
+        border-color: #c5d8c9;
+        transform: translateY(-1px);
+    }
+
+    .notification-icon {
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #edf4ee;
+        color: #326044;
+        font-size: 1.2rem;
+    }
+
+    .notification-item.unread .notification-icon {
+        background: #e8f3d9;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-message {
+        color: #244333;
+        font-size: 0.96rem;
+        line-height: 1.6;
+        margin: 0 0 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-date {
+        color: #87938b;
+        font-size: 0.8rem;
+    }
+
+    .notification-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 30px;
+        background: #e8f3d9;
+        color: #456b22;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 10px;
+    }
+
+    .notification-read {
+        display: inline-block;
+        color: #718078;
+        background: #f0f3f0;
+        padding: 6px 10px;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .notification-action {
+        margin-top: 13px;
+    }
+
+    .notification-action button {
+        border: 0;
+        border-radius: 8px;
+        background: #1d4935;
+        color: #fff;
+        padding: 9px 13px;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .notification-action button:hover {
+        background: #286346;
+    }
+
+    .notifications-empty {
+        background: #fff;
+        border: 1px dashed #cbd9ce;
+        border-radius: 17px;
+        padding: 45px 20px;
+        text-align: center;
+    }
+
+    .notifications-empty-icon {
+        font-size: 2rem;
+        margin-bottom: 12px;
+    }
+
+    .notifications-empty h2 {
+        color: #244333;
+        font-size: 1.2rem;
+        margin: 0 0 8px;
+    }
+
+    .notifications-empty p {
+        color: #718078;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+        .notifications-page {
+            padding: 28px 14px 48px;
+        }
+
+        .notification-item {
+            padding: 17px;
+            gap: 12px;
+        }
+
+        .notification-icon {
+            flex-basis: 36px;
+            width: 36px;
+            height: 36px;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>My Notifications</h1>
+<div class="notifications-page">
+
+    <header class="notifications-header">
+        <p class="notifications-eyebrow">Stay up to date</p>
+        <h1>My Notifications</h1>
+        <p class="notifications-subtitle">
+            Keep track of tournament activity and updates from your tennis community.
+        </p>
+    </header>
 
     {% if notifications %}
-        {% for notification in notifications %}
-            <div class="notification-item">
-                <p>{{ notification.message }}</p>
+        <div class="notifications-list">
+            {% for notification in notifications %}
+                <article class="notification-item {% if not notification.is_read %}unread{% endif %}">
 
-                <small>
-                    {{ notification.created_at|date:"d M Y, H:i" }}
-                </small>
+                    <div class="notification-icon" aria-hidden="true">
+                        {% if not notification.is_read %}
+                            ●
+                        {% else %}
+                            ✓
+                        {% endif %}
+                    </div>
 
-                {% if not notification.is_read %}
-                    <strong>New</strong>
+                    <div class="notification-content">
 
-                    <form method="post"
-                          action="{% url 'mark-notification-read' notification.pk %}">
-                        {% csrf_token %}
-                        <button type="submit">Mark as read</button>
-                    </form>
-                {% else %}
-                    <span>Read</span>
-                {% endif %}
-            </div>
-        {% endfor %}
+                        {% if not notification.is_read %}
+                            <span class="notification-status">New</span>
+                        {% endif %}
+
+                        <p class="notification-message">
+                            {{ notification.message }}
+                        </p>
+
+                        <small class="notification-date">
+                            {{ notification.created_at|date:"d M Y, H:i" }}
+                        </small>
+
+                        {% if not notification.is_read %}
+                            <form class="notification-action"
+                                  method="post"
+                                  action="{% url 'mark-notification-read' notification.pk %}">
+                                {% csrf_token %}
+                                <button type="submit">Mark as read</button>
+                            </form>
+                        {% else %}
+                            <span class="notification-read">Read</span>
+                        {% endif %}
+
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
     {% else %}
-        <p>You don't have any notifications yet.</p>
+        <div class="notifications-empty">
+            <div class="notifications-empty-icon" aria-hidden="true">♧</div>
+            <h2>You're all caught up!</h2>
+            <p>You don't have any notifications yet. New updates will appear here.</p>
+        </div>
     {% endif %}
+
 </div>
 {% endblock %}

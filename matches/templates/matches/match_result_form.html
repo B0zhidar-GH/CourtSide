@@ -1,80 +1,263 @@
 
 {% extends "base.html" %}
 
+{% block title %}Submit Match Result | CourtSide{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 20px 72px;
+    }
+
+    .result-card {
+        background: #fff;
+        border: 1px solid #e4ebe6;
+        border-radius: 20px;
+        padding: 36px;
+        box-shadow: 0 12px 35px rgba(16, 43, 33, 0.07);
+    }
+
+    .result-eyebrow {
+        color: #63836f;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+    }
+
+    .result-page h1 {
+        color: #102b21;
+        font-size: clamp(2rem, 5vw, 2.6rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 24px;
+    }
+
+    .match-banner {
+        background: #f0f6f1;
+        border: 1px solid #dce9df;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .match-players {
+        color: #173c2e;
+        font-size: 1.35rem;
+        font-weight: 800;
+        margin: 0 0 12px;
+    }
+
+    .match-meta {
+        color: #718078;
+        font-size: 0.88rem;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .set-section {
+        border: 1px solid #e4ebe6;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 18px;
+    }
+
+    .set-section h2 {
+        color: #1d4935;
+        font-size: 1.05rem;
+        margin: 0 0 18px;
+    }
+
+    .score-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .result-page .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .result-page label {
+        color: #244333;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .result-page input,
+    .result-page select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d8e2db;
+        border-radius: 10px;
+        background: #fbfdfb;
+        color: #183629;
+        font: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .result-page input:focus,
+    .result-page select:focus {
+        border-color: #3c8059;
+        box-shadow: 0 0 0 3px rgba(60, 128, 89, 0.12);
+    }
+
+    .result-page .errorlist {
+        color: #a33232;
+        font-size: 0.85rem;
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .result-errors {
+        background: #fff1f0;
+        border: 1px solid #f1ceca;
+        color: #a33232;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 22px;
+    }
+
+    .result-submit {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        padding: 14px 20px;
+        background: #1d4935;
+        color: #fff;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .result-submit:hover {
+        background: #286346;
+        transform: translateY(-1px);
+    }
+
+    .result-back {
+        display: inline-block;
+        margin-top: 24px;
+        color: #38664b;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .result-back:hover {
+        color: #102b21;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .result-page {
+            padding: 28px 14px 48px;
+        }
+
+        .result-card {
+            padding: 24px 18px;
+        }
+
+        .score-fields {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>Submit Match Result</h1>
+<div class="result-page">
+    <div class="result-card">
+        <p class="result-eyebrow">Match management</p>
+        <h1>Submit Match Result</h1>
 
-    <h2>{{ match.player1.username }} vs {{ match.player2.username }}</h2>
-
-    <p>
-        Tournament: {{ match.tournament.name }}
-    </p>
-
-    <p>
-        Round {{ match.round_number }}
-    </p>
-
-    <form method="post">
-        {% csrf_token %}
-
-        {% if form.non_field_errors %}
-            <div class="alert alert-danger">
-                {{ form.non_field_errors }}
-            </div>
-        {% endif %}
-
-        <h3>Set 1</h3>
-
-        <div class="form-group">
-            {{ form.set1_player1.label_tag }}
-            {{ form.set1_player1 }}
-            {{ form.set1_player1.errors }}
+        <div class="match-banner">
+            <p class="match-players">
+                {{ match.player1.username }} vs {{ match.player2.username }}
+            </p>
+            <p class="match-meta">
+                Tournament: {{ match.tournament.name }}<br>
+                Round {{ match.round_number }}
+            </p>
         </div>
 
-        <div class="form-group">
-            {{ form.set1_player2.label_tag }}
-            {{ form.set1_player2 }}
-            {{ form.set1_player2.errors }}
-        </div>
+        <form method="post">
+            {% csrf_token %}
 
-        <h3>Set 2</h3>
+            {% if form.non_field_errors %}
+                <div class="result-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-        <div class="form-group">
-            {{ form.set2_player1.label_tag }}
-            {{ form.set2_player1 }}
-            {{ form.set2_player1.errors }}
-        </div>
+            <section class="set-section">
+                <h2>Set 1</h2>
+                <div class="score-fields">
+                    <div class="form-group">
+                        {{ form.set1_player1.label_tag }}
+                        {{ form.set1_player1 }}
+                        {{ form.set1_player1.errors }}
+                    </div>
 
-        <div class="form-group">
-            {{ form.set2_player2.label_tag }}
-            {{ form.set2_player2 }}
-            {{ form.set2_player2.errors }}
-        </div>
+                    <div class="form-group">
+                        {{ form.set1_player2.label_tag }}
+                        {{ form.set1_player2 }}
+                        {{ form.set1_player2.errors }}
+                    </div>
+                </div>
+            </section>
 
-        <h3>Set 3 (if needed)</h3>
+            <section class="set-section">
+                <h2>Set 2</h2>
+                <div class="score-fields">
+                    <div class="form-group">
+                        {{ form.set2_player1.label_tag }}
+                        {{ form.set2_player1 }}
+                        {{ form.set2_player1.errors }}
+                    </div>
 
-        <div class="form-group">
-            {{ form.set3_player1.label_tag }}
-            {{ form.set3_player1 }}
-            {{ form.set3_player1.errors }}
-        </div>
+                    <div class="form-group">
+                        {{ form.set2_player2.label_tag }}
+                        {{ form.set2_player2 }}
+                        {{ form.set2_player2.errors }}
+                    </div>
+                </div>
+            </section>
 
-        <div class="form-group">
-            {{ form.set3_player2.label_tag }}
-            {{ form.set3_player2 }}
-            {{ form.set3_player2.errors }}
-        </div>
+            <section class="set-section">
+                <h2>Set 3 <span style="color:#84948a; font-weight:500;">(if needed)</span></h2>
+                <div class="score-fields">
+                    <div class="form-group">
+                        {{ form.set3_player1.label_tag }}
+                        {{ form.set3_player1 }}
+                        {{ form.set3_player1.errors }}
+                    </div>
 
-        <button type="submit">
-            Submit Result
-        </button>
-    </form>
+                    <div class="form-group">
+                        {{ form.set3_player2.label_tag }}
+                        {{ form.set3_player2 }}
+                        {{ form.set3_player2.errors }}
+                    </div>
+                </div>
+            </section>
 
-    <p>
-        <a href="{% url 'tournament-matches' match.tournament.pk %}">
-            Back to Matches
+            <button class="result-submit" type="submit">
+                Submit Result
+            </button>
+        </form>
+
+        <a class="result-back"
+           href="{% url 'tournament-matches' match.tournament.pk %}">
+            ← Back to Matches
         </a>
-    </p>
+    </div>
 </div>
 {% endblock %}

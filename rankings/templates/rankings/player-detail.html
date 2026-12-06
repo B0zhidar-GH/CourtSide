@@ -3,18 +3,203 @@
 
 {% block title %}{{ player.username }} | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .player-detail-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 42px 20px 70px;
+    }
+
+    .player-back {
+        display: inline-block;
+        color: #38664b;
+        font-weight: 700;
+        text-decoration: none;
+        margin-bottom: 24px;
+    }
+
+    .player-back:hover {
+        color: #102b21;
+        text-decoration: underline;
+    }
+
+    .player-hero {
+        background: linear-gradient(135deg, #102b21, #24543b);
+        color: #fff;
+        border-radius: 20px;
+        padding: 36px;
+        margin-bottom: 38px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .player-avatar {
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 22px;
+        background: #d3ec9d;
+        color: #173c2e;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .player-eyebrow {
+        color: #c4df91;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 0 0 8px;
+    }
+
+    .player-hero h1 {
+        font-size: clamp(1.8rem, 5vw, 2.5rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 7px;
+    }
+
+    .player-username {
+        color: #c8d8ce;
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .player-section {
+        margin-top: 38px;
+    }
+
+    .player-section-header {
+        margin-bottom: 18px;
+    }
+
+    .player-section-header h2 {
+        color: #173c2e;
+        font-size: 1.45rem;
+        margin: 0 0 6px;
+    }
+
+    .player-section-header p {
+        color: #718078;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .player-table-card {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(16, 43, 33, 0.045);
+    }
+
+    .player-table-scroll {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .player-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+        text-align: left;
+    }
+
+    .player-table thead {
+        background: #f0f6f1;
+    }
+
+    .player-table th {
+        color: #31523e;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        padding: 16px 18px;
+        white-space: nowrap;
+    }
+
+    .player-table td {
+        color: #52635a;
+        font-size: 0.9rem;
+        padding: 16px 18px;
+        border-top: 1px solid #edf1ed;
+        white-space: nowrap;
+    }
+
+    .player-table tbody tr:hover {
+        background: #f9fbf9;
+    }
+
+    .player-table td strong {
+        color: #1d4935;
+        font-weight: 800;
+    }
+
+    .player-points {
+        color: #456b22 !important;
+    }
+
+    .player-empty {
+        background: #fff;
+        border: 1px dashed #cbd9ce;
+        border-radius: 15px;
+        padding: 30px 24px;
+        color: #718078;
+        line-height: 1.6;
+    }
+
+    .player-empty strong {
+        display: block;
+        color: #31523e;
+        margin-bottom: 5px;
+    }
+
+    @media (max-width: 600px) {
+        .player-detail-page {
+            padding: 26px 14px 48px;
+        }
+
+        .player-hero {
+            padding: 25px 20px;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .player-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
+<div class="player-detail-page">
 
-    <div class="mb-4">
-        <a href="{% url 'ranking-list' %}" class="text-decoration-none">
-            &larr; Back to Rankings
-        </a>
-    </div>
+    <a href="{% url 'ranking-list' %}" class="player-back">
+        &larr; Back to Rankings
+    </a>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-body p-4">
-            <h1 class="mb-2">
+    <header class="player-hero">
+        <div class="player-avatar">
+            {% if player.get_full_name %}
+                {{ player.get_full_name|first|upper }}
+            {% else %}
+                {{ player.username|first|upper }}
+            {% endif %}
+        </div>
+
+        <div>
+            <p class="player-eyebrow">Player profile</p>
+
+            <h1>
                 {% if player.get_full_name %}
                     {{ player.get_full_name }}
                 {% else %}
@@ -22,77 +207,101 @@
                 {% endif %}
             </h1>
 
-            <p class="text-muted mb-0">@{{ player.username }}</p>
+            <p class="player-username">@{{ player.username }}</p>
         </div>
-    </div>
+    </header>
 
-    <h2 class="h4 mb-3">Ranking History</h2>
-
-    {% if ranking_entries %}
-        <div class="table-responsive mb-5">
-            <table class="table table-striped table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Season</th>
-                        <th>Points</th>
-                        <th>Matches</th>
-                        <th>Wins</th>
-                        <th>Losses</th>
-                        <th>Win Rate</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for entry in ranking_entries %}
-                        <tr>
-                            <td>{{ entry.season.name }}</td>
-                            <td><strong>{{ entry.points }}</strong></td>
-                            <td>{{ entry.matches_played }}</td>
-                            <td>{{ entry.wins }}</td>
-                            <td>{{ entry.losses }}</td>
-                            <td>{{ entry.win_percentage }}%</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <section class="player-section">
+        <div class="player-section-header">
+            <h2>Ranking History</h2>
+            <p>A season-by-season overview of competitive performance.</p>
         </div>
-    {% else %}
-        <p class="text-muted mb-5">
-            This player doesn't have any ranking history yet.
-        </p>
-    {% endif %}
 
-    <h2 class="h4 mb-3">Tournament Awards</h2>
+        {% if ranking_entries %}
+            <div class="player-table-card">
+                <div class="player-table-scroll">
+                    <table class="player-table">
+                        <thead>
+                            <tr>
+                                <th>Season</th>
+                                <th>Points</th>
+                                <th>Matches</th>
+                                <th>Wins</th>
+                                <th>Losses</th>
+                                <th>Win Rate</th>
+                            </tr>
+                        </thead>
 
-    {% if tournament_awards %}
-        <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Tournament</th>
-                        <th>Season</th>
-                        <th>Position</th>
-                        <th>Points Earned</th>
-                    </tr>
-                </thead>
+                        <tbody>
+                            {% for entry in ranking_entries %}
+                                <tr>
+                                    <td>{{ entry.season.name }}</td>
+                                    <td>
+                                        <strong class="player-points">
+                                            {{ entry.points }}
+                                        </strong>
+                                    </td>
+                                    <td>{{ entry.matches_played }}</td>
+                                    <td>{{ entry.wins }}</td>
+                                    <td>{{ entry.losses }}</td>
+                                    <td>{{ entry.win_percentage }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="player-empty">
+                <strong>No ranking history yet</strong>
+                This player doesn't have any ranking history yet.
+            </div>
+        {% endif %}
+    </section>
 
-                <tbody>
-                    {% for award in tournament_awards %}
-                        <tr>
-                            <td>{{ award.tournament.name }}</td>
-                            <td>{{ award.season.name }}</td>
-                            <td>{{ award.position }}</td>
-                            <td><strong>{{ award.points }}</strong></td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <section class="player-section">
+        <div class="player-section-header">
+            <h2>Tournament Awards</h2>
+            <p>Achievements earned in completed tournaments.</p>
         </div>
-    {% else %}
-        <p class="text-muted">
-            This player hasn't received any tournament awards yet.
-        </p>
-    {% endif %}
+
+        {% if tournament_awards %}
+            <div class="player-table-card">
+                <div class="player-table-scroll">
+                    <table class="player-table">
+                        <thead>
+                            <tr>
+                                <th>Tournament</th>
+                                <th>Season</th>
+                                <th>Position</th>
+                                <th>Points Earned</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for award in tournament_awards %}
+                                <tr>
+                                    <td>{{ award.tournament.name }}</td>
+                                    <td>{{ award.season.name }}</td>
+                                    <td>{{ award.position }}</td>
+                                    <td>
+                                        <strong class="player-points">
+                                            {{ award.points }}
+                                        </strong>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="player-empty">
+                <strong>No tournament awards yet</strong>
+                This player hasn't received any tournament awards yet.
+            </div>
+        {% endif %}
+    </section>
 
 </div>
 {% endblock %}

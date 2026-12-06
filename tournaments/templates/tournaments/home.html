@@ -1,35 +1,285 @@
+
 {% extends "base.html" %}
 
 {% block title %}Home | CourtSide{% endblock %}
 
-{% block content %}
-<section>
-    <h2>Welcome to CourtSide</h2>
+{% block extra_css %}
+<style>
+    .home-page {
+        padding: 38px 0 65px;
+    }
 
-    <p>
-        Discover amateur tennis tournaments, compete with other players,
-        and follow your tennis journey.
+    .home-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(125deg, #102b21 0%, #24543b 65%, #326b48 100%);
+        border-radius: 24px;
+        padding: clamp(35px, 7vw, 75px);
+        color: #fff;
+        margin-bottom: 25px;
+    }
+
+    .home-hero::before,
+    .home-hero::after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .home-hero::before {
+        width: 380px;
+        height: 380px;
+        right: -100px;
+        top: -150px;
+    }
+
+    .home-hero::after {
+        width: 250px;
+        height: 250px;
+        right: 40px;
+        bottom: -180px;
+    }
+
+    .home-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 650px;
+    }
+
+    .home-eyebrow {
+        color: #c4df91;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin: 0 0 18px;
+    }
+
+    .home-hero h1 {
+        font-size: clamp(2.5rem, 6vw, 4.2rem);
+        line-height: 1.08;
+        letter-spacing: -0.055em;
+        margin: 0 0 22px;
+        color: #fff;
+    }
+
+    .home-hero h1 span {
+        color: #d3ec9d;
+    }
+
+    .home-description {
+        max-width: 540px;
+        color: #d4e0d7;
+        font-size: 1.05rem;
+        line-height: 1.8;
+        margin: 0 0 30px;
+    }
+
+    .home-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .home-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 20px;
+        border-radius: 9px;
+        background: #d3ec9d;
+        color: #173c2e;
+        font-size: 0.92rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .home-button:hover {
+        background: #e2f4b9;
+        transform: translateY(-2px);
+    }
+
+    .home-button.secondary {
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .home-button.secondary:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    .home-welcome {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 20px;
+        padding: clamp(25px, 5vw, 40px);
+        margin-top: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        box-shadow: 0 8px 25px rgba(16, 43, 33, 0.045);
+    }
+
+    .home-welcome-text {
+        flex: 1;
+    }
+
+    .home-welcome-eyebrow {
+        color: #63836f;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin: 0 0 9px;
+    }
+
+    .home-welcome h2 {
+        color: #173c2e;
+        font-size: clamp(1.4rem, 4vw, 1.9rem);
+        letter-spacing: -0.035em;
+        margin: 0 0 10px;
+    }
+
+    .home-welcome p {
+        color: #718078;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .home-welcome-action {
+        flex-shrink: 0;
+    }
+
+    .home-welcome-action a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 19px;
+        border-radius: 9px;
+        background: #1d4935;
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .home-welcome-action a:hover {
+        background: #286346;
+        transform: translateY(-1px);
+    }
+
+    .home-bottom-note {
+        text-align: center;
+        color: #87938b;
+        font-size: 0.85rem;
+        margin-top: 35px;
+    }
+
+    @media (max-width: 650px) {
+        .home-page {
+            padding: 22px 0 45px;
+        }
+
+        .home-hero {
+            border-radius: 17px;
+        }
+
+        .home-welcome {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .home-welcome-action {
+            width: 100%;
+        }
+
+        .home-welcome-action a {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-page">
+
+    <section class="home-hero">
+        <div class="home-hero-content">
+            <p class="home-eyebrow">Your tennis community</p>
+
+            <h1>
+                Welcome to <span>CourtSide.</span>
+            </h1>
+
+            <p class="home-description">
+                Discover amateur tennis tournaments, compete with other
+                players, and follow your tennis journey.
+            </p>
+
+            <div class="home-actions">
+                <a class="home-button"
+                   href="{% url 'tournament-list' %}">
+                    Explore Tournaments →
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {% if user.is_authenticated %}
+        <section class="home-welcome">
+            <div class="home-welcome-text">
+                <p class="home-welcome-eyebrow">Good to have you back</p>
+
+                <h2>Welcome back, {{ user.username }}!</h2>
+
+                <p>Ready to play some tennis? Your next match starts here.</p>
+            </div>
+
+            <div class="home-welcome-action">
+                <a href="{% url 'profile' %}">
+                    View My Player Profile →
+                </a>
+            </div>
+        </section>
+    {% else %}
+        <section class="home-welcome">
+            <div class="home-welcome-text">
+                <p class="home-welcome-eyebrow">Become part of CourtSide</p>
+
+                <h2>Join the Community</h2>
+
+                <p>
+                    Create an account to register for tournaments
+                    and follow your progress.
+                </p>
+            </div>
+
+            <div class="home-welcome-action">
+                <div class="home-actions">
+                    <a href="{% url 'register' %}">
+                        Create Account →
+                    </a>
+
+                    <a class="home-button secondary"
+                       href="{% url 'login' %}"
+                       style="background:#edf4ee; color:#28563b; border:1px solid #dce9df;">
+                        Log In
+                    </a>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <p class="home-bottom-note">
+        Play. Compete. Improve. Connect.
     </p>
 
-    <a href="{% url 'tournament-list' %}">
-        Explore Tournaments
-    </a>
-</section>
-
-<section>
-    {% if user.is_authenticated %}
-        <h2>Welcome back, {{ user.username }}!</h2>
-
-        <p>Ready to play some tennis?</p>
-
-        <a href="{% url 'profile' %}">View My Player Profile</a>
-    {% else %}
-        <h2>Join the Community</h2>
-
-        <p>Create an account to register for tournaments.</p>
-
-        <a href="{% url 'register' %}">Create Account</a>
-        <a href="{% url 'login' %}">Log In</a>
-    {% endif %}
-</section>
+</div>
 {% endblock %}

@@ -1,21 +1,207 @@
+
 {% extends "base.html" %}
 
 {% block title %}Create Tournament | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .create-tournament-page {
+        max-width: 760px;
+        margin: 45px auto 65px;
+        padding: 0 18px;
+    }
+
+    .create-tournament-card {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 20px;
+        padding: clamp(25px, 5vw, 42px);
+        box-shadow: 0 10px 30px rgba(16, 43, 33, 0.055);
+    }
+
+    .create-tournament-eyebrow {
+        color: #63836f;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+    }
+
+    .create-tournament-card h1 {
+        color: #173c2e;
+        font-size: clamp(1.8rem, 5vw, 2.4rem);
+        letter-spacing: -0.045em;
+        margin: 0 0 10px;
+    }
+
+    .create-tournament-description {
+        color: #718078;
+        line-height: 1.65;
+        margin: 0 0 30px;
+    }
+
+    .create-tournament-form p {
+        margin: 0 0 21px;
+    }
+
+    .create-tournament-form label {
+        display: block;
+        color: #31523e;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .create-tournament-form input:not([type="checkbox"]):not([type="radio"]),
+    .create-tournament-form select,
+    .create-tournament-form textarea {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #dce6de;
+        border-radius: 9px;
+        background: #fbfdfb;
+        color: #243b2e;
+        font: inherit;
+        font-size: 0.95rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .create-tournament-form input:focus,
+    .create-tournament-form select:focus,
+    .create-tournament-form textarea:focus {
+        outline: none;
+        border-color: #5b966e;
+        box-shadow: 0 0 0 3px rgba(91, 150, 110, 0.13);
+    }
+
+    .create-tournament-form textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .create-tournament-form input[type="checkbox"],
+    .create-tournament-form input[type="radio"] {
+        accent-color: #24543b;
+    }
+
+    .create-tournament-form ul {
+        padding-left: 20px;
+        color: #718078;
+        font-size: 0.83rem;
+    }
+
+    .create-tournament-form .helptext {
+        display: block;
+        color: #87938b;
+        font-size: 0.81rem;
+        line-height: 1.5;
+        margin-top: 6px;
+    }
+
+    .create-tournament-form .errorlist {
+        color: #b43e38;
+        font-size: 0.85rem;
+        margin: 7px 0 0;
+        padding-left: 20px;
+    }
+
+    .create-tournament-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 23px;
+        border-top: 1px solid #edf1ed;
+    }
+
+    .create-tournament-submit,
+    .create-tournament-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 12px 20px;
+        border-radius: 9px;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .create-tournament-submit {
+        border: none;
+        background: #1d4935;
+        color: #fff;
+    }
+
+    .create-tournament-submit:hover {
+        background: #286346;
+        transform: translateY(-1px);
+    }
+
+    .create-tournament-cancel {
+        background: #edf3ee;
+        border: 1px solid #dce8df;
+        color: #28563b;
+    }
+
+    .create-tournament-cancel:hover {
+        background: #e0ebe2;
+        color: #173c2e;
+    }
+
+    @media (max-width: 520px) {
+        .create-tournament-page {
+            margin: 25px auto 45px;
+        }
+
+        .create-tournament-actions {
+            flex-direction: column;
+        }
+
+        .create-tournament-submit,
+        .create-tournament-cancel {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section>
-    <h2>Create a Tournament</h2>
+<div class="create-tournament-page">
+    <section class="create-tournament-card">
 
-    <form method="post">
-        {% csrf_token %}
+        <p class="create-tournament-eyebrow">Host your next event</p>
 
-        {{ form.as_p }}
+        <h1>Create a Tournament</h1>
 
-        <button type="submit">Create Tournament</button>
-    </form>
+        <p class="create-tournament-description">
+            Set up your tournament, add the details, and invite players
+            to take part.
+        </p>
 
-    <a href="{% url 'tournament-list' %}">
-        Cancel
-    </a>
-</section>
+        <form method="post" class="create-tournament-form">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="create-tournament-actions">
+                <button type="submit" class="create-tournament-submit">
+                    Create Tournament
+                </button>
+
+                <a href="{% url 'tournament-list' %}"
+                   class="create-tournament-cancel">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </section>
+</div>
 {% endblock %}

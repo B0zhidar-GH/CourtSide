@@ -1,24 +1,186 @@
+
 {% extends "base.html" %}
 
 {% block title %}Delete Tournament | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .delete-tournament-page {
+        max-width: 620px;
+        margin: 65px auto;
+        padding: 0 18px;
+    }
+
+    .delete-tournament-card {
+        background: #fff;
+        border: 1px solid #e6e9e5;
+        border-radius: 20px;
+        padding: clamp(28px, 6vw, 45px);
+        text-align: center;
+        box-shadow: 0 12px 35px rgba(16, 43, 33, 0.07);
+    }
+
+    .delete-tournament-icon {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 22px;
+        border-radius: 50%;
+        background: #fff1ef;
+        color: #c34b43;
+        font-size: 1.8rem;
+        font-weight: 800;
+    }
+
+    .delete-tournament-eyebrow {
+        color: #b65b50;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .delete-tournament-card h1 {
+        color: #173c2e;
+        font-size: clamp(1.7rem, 5vw, 2.2rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 16px;
+    }
+
+    .delete-tournament-message {
+        color: #68776e;
+        line-height: 1.7;
+        margin: 0 0 14px;
+    }
+
+    .delete-tournament-name {
+        display: block;
+        color: #173c2e;
+        background: #f0f6f1;
+        border: 1px solid #e0ebe2;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 20px 0;
+        font-size: 1.05rem;
+        overflow-wrap: anywhere;
+    }
+
+    .delete-tournament-warning {
+        color: #a45b50;
+        background: #fff7f5;
+        border: 1px solid #f4dfdc;
+        border-radius: 9px;
+        padding: 12px 14px;
+        font-size: 0.85rem;
+        line-height: 1.55;
+        margin: 20px 0 25px;
+    }
+
+    .delete-tournament-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .delete-tournament-button,
+    .delete-tournament-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 12px 20px;
+        border-radius: 9px;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .delete-tournament-button {
+        border: none;
+        background: #bd443d;
+        color: #fff;
+    }
+
+    .delete-tournament-button:hover {
+        background: #a93630;
+        transform: translateY(-1px);
+    }
+
+    .delete-tournament-cancel {
+        background: #edf3ee;
+        border: 1px solid #dce8df;
+        color: #28563b;
+    }
+
+    .delete-tournament-cancel:hover {
+        background: #e0ebe2;
+        color: #173c2e;
+    }
+
+    @media (max-width: 480px) {
+        .delete-tournament-page {
+            margin: 35px auto;
+        }
+
+        .delete-tournament-actions {
+            flex-direction: column;
+        }
+
+        .delete-tournament-button,
+        .delete-tournament-cancel {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section>
-    <h2>Delete Tournament</h2>
+<div class="delete-tournament-page">
+    <section class="delete-tournament-card">
 
-    <p>
-        Are you sure you want to delete
-        <strong>{{ tournament.name }}</strong>?
-    </p>
+        <div class="delete-tournament-icon" aria-hidden="true">
+            !
+        </div>
 
-    <form method="post">
-        {% csrf_token %}
+        <p class="delete-tournament-eyebrow">Confirmation required</p>
 
-        <button type="submit">Yes, Delete Tournament</button>
-    </form>
+        <h1>Delete Tournament?</h1>
 
-    <a href="{% url 'tournament-detail' tournament.pk %}">
-        Cancel
-    </a>
-</section>
+        <p class="delete-tournament-message">
+            Are you sure you want to delete this tournament?
+        </p>
+
+        <strong class="delete-tournament-name">
+            {{ tournament.name }}
+        </strong>
+
+        <p class="delete-tournament-warning">
+            This action may permanently remove the tournament and its
+            associated information. Please make sure you want to continue.
+        </p>
+
+        <div class="delete-tournament-actions">
+            <form method="post">
+                {% csrf_token %}
+
+                <button type="submit" class="delete-tournament-button">
+                    Yes, Delete Tournament
+                </button>
+            </form>
+
+            <a href="{% url 'tournament-detail' tournament.pk %}"
+               class="delete-tournament-cancel">
+                Cancel
+            </a>
+        </div>
+
+    </section>
+</div>
 {% endblock %}

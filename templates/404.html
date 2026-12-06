@@ -1,25 +1,111 @@
+
 {% extends "base.html" %}
 
 {% block title %}Page Not Found | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .error-page {
+        max-width: 680px;
+        margin: 65px auto;
+        padding: 0 18px;
+    }
+
+    .error-card {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 22px;
+        padding: clamp(35px, 7vw, 65px) 25px;
+        text-align: center;
+        box-shadow: 0 12px 35px rgba(16, 43, 33, 0.06);
+    }
+
+    .error-badge {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 30px;
+        background: #fff5df;
+        color: #92651c;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+    }
+
+    .error-number {
+        color: #173c2e;
+        font-size: clamp(4rem, 12vw, 7rem);
+        font-weight: 800;
+        letter-spacing: -0.07em;
+        line-height: 1;
+        margin: 25px 0 18px;
+    }
+
+    .error-card h2 {
+        color: #244b35;
+        font-size: clamp(1.4rem, 4vw, 1.8rem);
+        margin: 0 0 13px;
+    }
+
+    .error-card p {
+        max-width: 440px;
+        margin: 0 auto;
+        color: #718078;
+        font-size: 0.98rem;
+        line-height: 1.75;
+    }
+
+    .error-home-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        margin-top: 28px;
+        padding: 12px 22px;
+        border-radius: 9px;
+        background: #1d4935;
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .error-home-button:hover {
+        background: #286346;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 480px) {
+        .error-page {
+            margin: 35px auto;
+        }
+
+        .error-card {
+            border-radius: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="card" style="text-align: center; padding: 60px 20px;">
-    <span class="badge">ERROR 404</span>
+<div class="error-page">
+    <section class="error-card">
 
-    <h1 style="font-size: clamp(3rem, 8vw, 5rem); margin: 20px 0;">
-        404
-    </h1>
+        <span class="error-badge">ERROR 404</span>
 
-    <h2>Page not found</h2>
+        <div class="error-number">404</div>
 
-    <p>
-        Sorry, we couldn't find the page you're looking for.
-        It may have been moved or no longer exists.
-    </p>
+        <h2>Page not found</h2>
 
-    <a href="{% url 'home' %}" class="button"
-       style="margin-top: 20px;">
-        Back to Home
-    </a>
-</section>
+        <p>
+            Sorry, we couldn't find the page you're looking for.
+            It may have been moved or no longer exists.
+        </p>
+
+        <a href="{% url 'home' %}" class="error-home-button">
+            Back to Home
+        </a>
+
+    </section>
+</div>
 {% endblock %}

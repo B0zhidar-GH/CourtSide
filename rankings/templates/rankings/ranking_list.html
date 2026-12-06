@@ -6,76 +6,328 @@
 {% block content %}
 <div class="container py-5">
 
-    <div class="mb-4">
-        <h1>Player Rankings</h1>
-        <p class="text-muted">
-            See how players rank based on their tournament performance.
-        </p>
+    <style>
+        .ranking-header {
+            background: linear-gradient(135deg, #102d26, #1d5945);
+            color: white;
+            border-radius: 18px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .ranking-header p {
+            color: #d1e5dc;
+        }
+
+        .season-select {
+            max-width: 260px;
+        }
+
+        .podium-card {
+            border: 0;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+            text-align: center;
+            height: 100%;
+        }
+
+        .podium-card.first {
+            border-top: 5px solid #e6b83f;
+        }
+
+        .podium-card.second {
+            border-top: 5px solid #9ba8b5;
+        }
+
+        .podium-card.third {
+            border-top: 5px solid #bd8055;
+        }
+
+        .podium-position {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .podium-points {
+            color: #198754;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .leaderboard-card {
+            border: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .leaderboard-card .card-header {
+            background: white;
+            padding: 20px;
+        }
+
+        .leaderboard-table {
+            margin-bottom: 0;
+        }
+
+        .leaderboard-table thead th {
+            background: #f3f6f4;
+            color: #52635a;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            padding: 15px;
+        }
+
+        .leaderboard-table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        .rank-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #edf2ef;
+            font-weight: 700;
+        }
+
+        .player-link {
+            color: #183e30;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .player-link:hover {
+            color: #198754;
+            text-decoration: underline;
+        }
+
+        .points-badge {
+            display: inline-block;
+            background: #e4f3e9;
+            color: #176b3b;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .win-rate {
+            font-weight: 600;
+            color: #198754;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: #6c757d;
+        }
+
+        @media (max-width: 576px) {
+            .ranking-header {
+                padding: 25px 20px;
+            }
+
+            .ranking-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+
+    <div class="ranking-header">
+        <div class="d-flex flex-column flex-md-row
+                    justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="fw-bold mb-2">Player Rankings</h1>
+                <p class="mb-0">
+                    The leaderboard of CourtSide.
+                    Track players and their tournament performance.
+                </p>
+            </div>
+
+            <div class="text-md-end">
+                <div class="small text-uppercase mb-1">Current season</div>
+                <div class="fs-4 fw-bold">
+                    {% if selected_season %}
+                        {{ selected_season.name }}
+                    {% else %}
+                        No season
+                    {% endif %}
+                </div>
+            </div>
+        </div>
     </div>
 
     {% if seasons %}
-        <form method="get" class="mb-4">
-            <label for="season" class="form-label">Select season</label>
 
-            <select name="season" id="season" class="form-select"
-                    onchange="this.form.submit()">
-                {% for season in seasons %}
-                    <option value="{{ season.pk }}"
-                        {% if selected_season.pk == season.pk %}selected{% endif %}>
-                        {{ season.name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </form>
+        <div class="d-flex flex-column flex-md-row
+                    justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <h2 class="h4 fw-bold mb-1">Leaderboard</h2>
+                <p class="text-muted mb-0">
+                    Rankings are ordered by points, then wins.
+                </p>
+            </div>
+
+            <form method="get">
+                <label for="season" class="form-label fw-semibold">
+                    Select season
+                </label>
+                <select name="season" id="season"
+                        class="form-select season-select"
+                        onchange="this.form.submit()">
+                    {% for season in seasons %}
+                        <option value="{{ season.pk }}"
+                            {% if selected_season.pk == season.pk %}selected{% endif %}>
+                            {{ season.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
 
         {% if entries %}
-            <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Position</th>
-                            <th>Player</th>
-                            <th>Points</th>
-                            <th>Matches</th>
-                            <th>Wins</th>
-                            <th>Losses</th>
-                            <th>Win rate</th>
-                        </tr>
-                    </thead>
 
-                    <tbody>
-                        {% for entry in entries %}
-                            <tr>
-                                <td>{{ forloop.counter }}</td>
+            <div class="row g-3 mb-4">
+                {% for entry in entries|slice:":3" %}
+                    <div class="col-md-4">
+                        <div class="card podium-card
+                            {% if forloop.counter == 1 %}first
+                            {% elif forloop.counter == 2 %}second
+                            {% else %}third{% endif %}">
+                            <div class="card-body p-4">
+                                <div class="podium-position">
+                                    {% if forloop.counter == 1 %}
+                                        🥇
+                                    {% elif forloop.counter == 2 %}
+                                        🥈
+                                    {% else %}
+                                        🥉
+                                    {% endif %}
+                                </div>
 
-                                <td>
-                                    {# CORRECTION: Make the player's name link to their profile. #}
+                                <div class="text-muted small mb-2">
+                                    {% if forloop.counter == 1 %}
+                                        1ST PLACE
+                                    {% elif forloop.counter == 2 %}
+                                        2ND PLACE
+                                    {% else %}
+                                        3RD PLACE
+                                    {% endif %}
+                                </div>
+
+                                <h3 class="h5 fw-bold mb-2">
                                     <a href="{% url 'player-ranking' player_pk=entry.player.pk %}"
-                                       class="text-decoration-none">
+                                       class="player-link">
                                         {% if entry.player.get_full_name %}
                                             {{ entry.player.get_full_name }}
                                         {% else %}
                                             {{ entry.player.username }}
                                         {% endif %}
                                     </a>
-                                </td>
+                                </h3>
 
-                                <td><strong>{{ entry.points }}</strong></td>
-                                <td>{{ entry.matches_played }}</td>
-                                <td>{{ entry.wins }}</td>
-                                <td>{{ entry.losses }}</td>
-                                <td>{{ entry.win_percentage }}%</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                                <div class="podium-points">
+                                    {{ entry.points }} points
+                                </div>
+
+                                <div class="text-muted small mt-2">
+                                    {{ entry.wins }} wins
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
             </div>
+
+            <div class="card leaderboard-card">
+                <div class="card-header">
+                    <h2 class="h5 fw-bold mb-1">Full rankings</h2>
+                    <p class="text-muted small mb-0">
+                        All ranked players in this season
+                    </p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Player</th>
+                                <th>Points</th>
+                                <th>Matches</th>
+                                <th>Wins</th>
+                                <th>Losses</th>
+                                <th>Win rate</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for entry in entries %}
+                                <tr>
+                                    <td>
+                                        <span class="rank-number">
+                                            {{ forloop.counter }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a href="{% url 'player-ranking' player_pk=entry.player.pk %}"
+                                           class="player-link">
+                                            {% if entry.player.get_full_name %}
+                                                {{ entry.player.get_full_name }}
+                                            {% else %}
+                                                {{ entry.player.username }}
+                                            {% endif %}
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        <span class="points-badge">
+                                            {{ entry.points }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ entry.matches_played }}</td>
+                                    <td>{{ entry.wins }}</td>
+                                    <td>{{ entry.losses }}</td>
+                                    <td class="win-rate">
+                                        {{ entry.win_percentage }}%
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         {% else %}
-            <p>No ranking entries exist for this season yet.</p>
+            <div class="card leaderboard-card">
+                <div class="empty-state">
+                    <div class="display-5 mb-3">🎾</div>
+                    <h3 class="h5 fw-bold">No rankings yet</h3>
+                    <p class="mb-0">
+                        There are no ranking entries for this season.
+                        Check back after tournaments have been played.
+                    </p>
+                </div>
+            </div>
         {% endif %}
 
     {% else %}
-        <p>No ranking seasons have been created yet.</p>
+        <div class="card leaderboard-card">
+            <div class="empty-state">
+                <div class="display-5 mb-3">🎾</div>
+                <h3 class="h5 fw-bold">No ranking seasons available</h3>
+                <p class="mb-0">
+                    Ranking seasons have not been created yet.
+                </p>
+            </div>
+        </div>
     {% endif %}
 
 </div>

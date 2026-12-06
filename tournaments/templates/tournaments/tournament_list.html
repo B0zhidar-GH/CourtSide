@@ -3,94 +3,416 @@
 
 {% block title %}Tournaments | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .tournaments-page {
+        --tp-green: #173c2e;
+        --tp-deep: #102b21;
+        --tp-lime: #d7ed85;
+        --tp-muted: #68776e;
+        --tp-border: #e2e9e2;
+        color: #203128;
+    }
+
+    .tournaments-page * {
+        box-sizing: border-box;
+    }
+
+    .tp-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 25px;
+        margin-bottom: 38px;
+        padding: 35px 38px;
+        border-radius: 18px;
+        background: var(--tp-deep);
+        color: white;
+    }
+
+    .tp-eyebrow {
+        color: var(--tp-lime);
+        font-size: 0.73rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .tp-heading h1 {
+        margin: 10px 0;
+        color: white;
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: -1px;
+    }
+
+    .tp-heading p {
+        max-width: 550px;
+        margin: 0;
+        color: #d0ddd4;
+        line-height: 1.7;
+    }
+
+    .tp-create {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 20px;
+        border-radius: 9px;
+        background: var(--tp-lime);
+        color: var(--tp-deep);
+        font-weight: 800;
+        text-decoration: none;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+    .tp-create:hover {
+        transform: translateY(-2px);
+        background: white;
+        color: var(--tp-deep);
+    }
+
+    .tp-section {
+        margin-top: 42px;
+    }
+
+    .tp-section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .tp-section-heading h2 {
+        margin: 0;
+        font-size: 1.65rem;
+        letter-spacing: -0.5px;
+    }
+
+    .tp-section-heading span {
+        color: var(--tp-muted);
+        font-size: 0.88rem;
+    }
+
+    .tp-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .tp-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 23px;
+        border: 1px solid var(--tp-border);
+        border-radius: 15px;
+        background: white;
+        box-shadow: 0 5px 18px rgba(16,43,33,0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .tp-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(16,43,33,0.09);
+    }
+
+    .tp-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .tp-label {
+        color: #32845b;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+    }
+
+    .tp-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #edf3ed;
+        color: #20543d;
+        font-size: 0.73rem;
+        font-weight: 800;
+    }
+
+    .tp-card h3 {
+        margin: 0 0 15px;
+        color: var(--tp-deep);
+        font-size: 1.25rem;
+        overflow-wrap: anywhere;
+    }
+
+    .tp-info {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .tp-info-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: var(--tp-muted);
+        font-size: 0.9rem;
+    }
+
+    .tp-info-row strong {
+        color: #344b3c;
+        font-weight: 700;
+    }
+
+    .tp-capacity {
+        margin-top: auto;
+        padding-top: 17px;
+        border-top: 1px solid var(--tp-border);
+    }
+
+    .tp-capacity-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 9px;
+        color: var(--tp-muted);
+        font-size: 0.82rem;
+    }
+
+    .tp-capacity-heading strong {
+        color: var(--tp-green);
+    }
+
+    .tp-progress {
+        height: 7px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #eaf0e9;
+    }
+
+    .tp-progress-fill {
+        height: 100%;
+        max-width: 100%;
+        border-radius: 10px;
+        background: #32845b;
+    }
+
+    .tp-card-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--tp-border);
+        color: #28704e;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .tp-card-link:hover {
+        color: var(--tp-deep);
+    }
+
+    .tp-empty {
+        padding: 35px 24px;
+        border: 1px dashed #cbd9cc;
+        border-radius: 14px;
+        background: #f9fbf8;
+        text-align: center;
+    }
+
+    .tp-empty h3 {
+        margin: 0 0 8px;
+        color: var(--tp-deep);
+    }
+
+    .tp-empty p {
+        margin: 0;
+        color: var(--tp-muted);
+    }
+
+    @media (max-width: 950px) {
+        .tp-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .tp-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 27px 23px;
+        }
+
+        .tp-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .tp-section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section>
-    <h2>Tournaments</h2>
+<div class="tournaments-page">
+
+    <section class="tp-heading">
+        <div>
+            <span class="tp-eyebrow">FIND YOUR NEXT CHALLENGE</span>
+            <h1>Tournaments</h1>
+            <p>
+                Discover competitions, meet fellow players and take your
+                tennis game to the next level. Your next match starts here.
+            </p>
+        </div>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'tournament-create' %}" class="tp-create">
+                + Create Tournament
+            </a>
+        {% endif %}
+    </section>
 
     {% if user.is_authenticated %}
-        <p>
-            <a href="{% url 'tournament-create' %}" class="btn">
-                Create Tournament
-            </a>
-        </p>
-
-        <section>
-            <h3>My Tournaments</h3>
+        <section class="tp-section">
+            <div class="tp-section-heading">
+                <h2>My Tournaments</h2>
+                <span>Your organized competitions</span>
+            </div>
 
             {% if my_tournaments %}
-                <div class="tournament-list">
+                <div class="tp-grid">
                     {% for tournament in my_tournaments %}
-                        <article class="tournament-card">
-                            <h4>{{ tournament.name }}</h4>
+                        <article class="tp-card">
+                            <div class="tp-card-top">
+                                <span class="tp-label">MY TOURNAMENT</span>
+                                <span class="tp-status">
+                                    {{ tournament.get_status_display }}
+                                </span>
+                            </div>
 
-                            <p>
-                                {{ tournament.location }}
-                                · {{ tournament.get_surface_display }}
-                            </p>
+                            <h3>{{ tournament.name }}</h3>
 
-                            <p>
-                                Status: {{ tournament.get_status_display }}
-                            </p>
+                            <div class="tp-info">
+                                <div class="tp-info-row">
+                                    <span>Location</span>
+                                    <strong>{{ tournament.location }}</strong>
+                                </div>
 
-                            <p>
-                                Start date: {{ tournament.start_date }}
-                            </p>
+                                <div class="tp-info-row">
+                                    <span>Surface</span>
+                                    <strong>{{ tournament.get_surface_display }}</strong>
+                                </div>
 
-                            <p>
-                                Players:
-                                {{ tournament.approved_player_count }}
-                                / {{ tournament.max_players }}
-                            </p>
+                                <div class="tp-info-row">
+                                    <span>Start date</span>
+                                    <strong>{{ tournament.start_date|date:"M d, Y" }}</strong>
+                                </div>
+                            </div>
 
-                            <a href="{% url 'tournament-detail' tournament.pk %}">
-                                View Details
+                            <div class="tp-capacity">
+                                <div class="tp-capacity-heading">
+                                    <span>Approved players</span>
+                                    <strong>
+                                        {{ tournament.approved_player_count }}/{{ tournament.max_players }}
+                                    </strong>
+                                </div>
+
+                                <div class="tp-progress">
+                                    <div class="tp-progress-fill"
+                                         style="width: {% widthratio tournament.approved_player_count tournament.max_players 100 %}%;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="{% url 'tournament-detail' tournament.pk %}"
+                               class="tp-card-link">
+                                Manage tournament <span>→</span>
                             </a>
                         </article>
                     {% endfor %}
                 </div>
             {% else %}
-                <p>You haven't created any tournaments yet.</p>
+                <div class="tp-empty">
+                    <h3>No tournaments created yet</h3>
+                    <p>Create your first tournament and invite players to compete.</p>
+                </div>
             {% endif %}
         </section>
     {% endif %}
 
-    <section>
-        <h3>Other Tournaments</h3>
+    <section class="tp-section">
+        <div class="tp-section-heading">
+            <h2>Explore Tournaments</h2>
+            <span>Competitions organized by the community</span>
+        </div>
 
         {% if other_tournaments %}
-            <div class="tournament-list">
+            <div class="tp-grid">
                 {% for tournament in other_tournaments %}
-                    <article class="tournament-card">
-                        <h4>{{ tournament.name }}</h4>
+                    <article class="tp-card">
+                        <div class="tp-card-top">
+                            <span class="tp-label">COMMUNITY EVENT</span>
+                            <span class="tp-status">
+                                {{ tournament.get_status_display }}
+                            </span>
+                        </div>
 
-                        <p>
-                            {{ tournament.location }}
-                            · {{ tournament.get_surface_display }}
-                        </p>
+                        <h3>{{ tournament.name }}</h3>
 
-                        <p>
-                            Status: {{ tournament.get_status_display }}
-                        </p>
+                        <div class="tp-info">
+                            <div class="tp-info-row">
+                                <span>Location</span>
+                                <strong>{{ tournament.location }}</strong>
+                            </div>
 
-                        <p>
-                            Start date: {{ tournament.start_date }}
-                        </p>
+                            <div class="tp-info-row">
+                                <span>Surface</span>
+                                <strong>{{ tournament.get_surface_display }}</strong>
+                            </div>
 
-                        <p>
-                            Players:
-                            {{ tournament.approved_player_count }}
-                            / {{ tournament.max_players }}
-                        </p>
+                            <div class="tp-info-row">
+                                <span>Start date</span>
+                                <strong>{{ tournament.start_date|date:"M d, Y" }}</strong>
+                            </div>
+                        </div>
 
-                        <a href="{% url 'tournament-detail' tournament.pk %}">
-                            View Details
+                        <div class="tp-capacity">
+                            <div class="tp-capacity-heading">
+                                <span>Approved players</span>
+                                <strong>
+                                    {{ tournament.approved_player_count }}/{{ tournament.max_players }}
+                                </strong>
+                            </div>
+
+                            <div class="tp-progress">
+                                <div class="tp-progress-fill"
+                                     style="width: {% widthratio tournament.approved_player_count tournament.max_players 100 %}%;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'tournament-detail' tournament.pk %}"
+                           class="tp-card-link">
+                            View tournament <span>→</span>
                         </a>
                     </article>
                 {% endfor %}
             </div>
         {% else %}
-            <p>There are no other tournaments at the moment.</p>
+            <div class="tp-empty">
+                <h3>No other tournaments available</h3>
+                <p>There are no community tournaments to explore right now.</p>
+            </div>
         {% endif %}
     </section>
-</section>
+
+</div>
 {% endblock %}

@@ -3,124 +3,378 @@
 
 {% block title %}Home | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .home-page {
+        padding: 12px 0 35px;
+    }
+
+    .home-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #102b21 0%, #1d4935 65%, #286346 100%);
+        color: #fff;
+        border-radius: 24px;
+        padding: clamp(35px, 7vw, 75px);
+        margin-bottom: 65px;
+        box-shadow: 0 16px 38px rgba(16, 43, 33, 0.14);
+    }
+
+    .home-hero::after {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        right: -100px;
+        bottom: -160px;
+        box-shadow: 0 0 0 35px rgba(255,255,255,0.035),
+                    0 0 0 70px rgba(255,255,255,0.025);
+        pointer-events: none;
+    }
+
+    .home-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 760px;
+    }
+
+    .home-badge {
+        display: inline-block;
+        color: #d3e8d5;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.17);
+        border-radius: 30px;
+        padding: 8px 13px;
+        font-size: 0.73rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+    }
+
+    .home-hero h1 {
+        color: #fff;
+        font-size: clamp(2.5rem, 6vw, 4.3rem);
+        line-height: 1.08;
+        letter-spacing: -0.055em;
+        margin: 24px 0 20px;
+        max-width: 750px;
+    }
+
+    .home-hero-description {
+        color: #dcebe0;
+        font-size: clamp(1rem, 2vw, 1.15rem);
+        line-height: 1.8;
+        max-width: 650px;
+        margin: 0;
+    }
+
+    .home-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .home-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 12px 21px;
+        border-radius: 9px;
+        background: #d8edbd;
+        color: #173c2e;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+    .home-button:hover {
+        background: #e6f4d5;
+        transform: translateY(-2px);
+    }
+
+    .home-button-secondary {
+        background: #e6f0e9;
+        color: #173c2e;
+    }
+
+    .home-button-secondary:hover {
+        background: #fff;
+    }
+
+    .home-section {
+        margin-bottom: 65px;
+    }
+
+    .home-section-heading {
+        margin-bottom: 25px;
+    }
+
+    .home-section-eyebrow {
+        color: #63836f;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 0 0 9px;
+    }
+
+    .home-section-heading h2 {
+        color: #173c2e;
+        font-size: clamp(1.7rem, 4vw, 2.3rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 10px;
+    }
+
+    .home-section-heading p {
+        color: #718078;
+        line-height: 1.7;
+        max-width: 650px;
+        margin: 0;
+    }
+
+    .home-feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .home-feature-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 17px;
+        padding: 25px;
+        box-shadow: 0 6px 20px rgba(16, 43, 33, 0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .home-feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(16, 43, 33, 0.08);
+    }
+
+    .home-feature-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        background: #edf5e9;
+        color: #286346;
+        font-size: 0.85rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .home-feature-card h3 {
+        color: #173c2e;
+        font-size: 1.2rem;
+        margin: 0 0 11px;
+    }
+
+    .home-feature-card p {
+        color: #718078;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        margin: 0 0 20px;
+        flex-grow: 1;
+    }
+
+    .home-feature-card a {
+        color: #286346;
+        font-size: 0.88rem;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .home-feature-card a:hover {
+        color: #173c2e;
+        text-decoration: underline;
+    }
+
+    .home-cta {
+        background: #f0f6f1;
+        border: 1px solid #e0ebe2;
+        border-radius: 21px;
+        padding: clamp(28px, 5vw, 45px);
+        margin-bottom: 20px;
+    }
+
+    .home-cta h2 {
+        color: #173c2e;
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        letter-spacing: -0.04em;
+        margin: 17px 0 12px;
+    }
+
+    .home-cta p {
+        color: #65766b;
+        line-height: 1.75;
+        max-width: 650px;
+        margin: 0;
+    }
+
+    @media (max-width: 760px) {
+        .home-feature-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .home-hero {
+            border-radius: 17px;
+            margin-bottom: 45px;
+        }
+
+        .home-feature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .home-section {
+            margin-bottom: 45px;
+        }
+
+        .home-actions {
+            flex-direction: column;
+        }
+
+        .home-button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
+<div class="home-page">
 
-<section class="card">
-    <span class="badge">YOUR TENNIS COMMUNITY</span>
+    <section class="home-hero">
+        <div class="home-hero-content">
+            <span class="home-badge">YOUR TENNIS COMMUNITY</span>
 
-    <h1 style="font-size: clamp(2.5rem, 6vw, 4rem); max-width: 750px; margin-top: 20px;">
-        Every match is a new opportunity.
-    </h1>
+            <h1>Every match is a new opportunity.</h1>
 
-    <p style="font-size: 1.15rem; max-width: 650px;">
-        Discover tournaments, challenge yourself, follow your progress
-        and connect with players who share your passion for tennis.
-    </p>
+            <p class="home-hero-description">
+                Discover tournaments, challenge yourself, follow your progress
+                and connect with players who share your passion for tennis.
+            </p>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px;">
-        <a href="{% url 'tournament-list' %}" class="button">
-            Explore Tournaments
-        </a>
+            <div class="home-actions">
+                <a href="{% url 'tournament-list' %}" class="home-button">
+                    Explore Tournaments
+                </a>
 
-        {% if not user.is_authenticated %}
-            <a href="{% url 'register' %}" class="button"
-               style="background: #e6f0e9; color: #173c2e;">
-                Join CourtSide
-            </a>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="home-button home-button-secondary">
+                        Join CourtSide
+                    </a>
+                {% else %}
+                    <a href="{% url 'profile' %}" class="home-button home-button-secondary">
+                        My Player Profile
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <div class="home-section-heading">
+            <p class="home-section-eyebrow">Discover CourtSide</p>
+            <h2>More than just a game.</h2>
+            <p>
+                Everything you need to take part in the amateur tennis community.
+            </p>
+        </div>
+
+        <div class="home-feature-grid">
+
+            <article class="home-feature-card">
+                <span class="home-feature-number">01</span>
+                <h3>Compete</h3>
+                <p>
+                    Discover upcoming tournaments and register to compete
+                    against other amateur players.
+                </p>
+                <a href="{% url 'tournament-list' %}">Find tournaments &rarr;</a>
+            </article>
+
+            <article class="home-feature-card">
+                <span class="home-feature-number">02</span>
+                <h3>Improve</h3>
+                <p>
+                    Follow match results, explore player rankings and keep
+                    track of your tennis progress.
+                </p>
+                <a href="{% url 'ranking-list' %}">Explore rankings &rarr;</a>
+            </article>
+
+            <article class="home-feature-card">
+                <span class="home-feature-number">03</span>
+                <h3>Connect</h3>
+                <p>
+                    Meet other players, join conversations and become
+                    part of the CourtSide community.
+                </p>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'notification-list' %}">View notifications &rarr;</a>
+                {% else %}
+                    <a href="{% url 'register' %}">Join the community &rarr;</a>
+                {% endif %}
+            </article>
+
+        </div>
+    </section>
+
+    <section class="home-cta">
+        {% if user.is_authenticated %}
+            <span class="home-badge" style="background: #dcebdc; color: #28563b; border-color: #dcebdc;">
+                PLAYER AREA
+            </span>
+
+            <h2>Welcome back, {{ user.username }}!</h2>
+
+            <p>
+                Your next match could be just around the corner.
+                Explore tournaments and keep building your tennis journey.
+            </p>
+
+            <div class="home-actions">
+                <a href="{% url 'profile' %}" class="home-button">
+                    View My Profile
+                </a>
+            </div>
         {% else %}
-            <a href="{% url 'profile' %}" class="button"
-               style="background: #e6f0e9; color: #173c2e;">
-                My Player Profile
-            </a>
+            <span class="home-badge" style="background: #dcebdc; color: #28563b; border-color: #dcebdc;">
+                GET STARTED
+            </span>
+
+            <h2>Your next tennis challenge starts here.</h2>
+
+            <p>
+                Create your free account, discover tournaments
+                and take your first step into the CourtSide community.
+            </p>
+
+            <div class="home-actions">
+                <a href="{% url 'register' %}" class="home-button">
+                    Create Account
+                </a>
+
+                <a href="{% url 'login' %}" class="home-button home-button-secondary">
+                    Log In
+                </a>
+            </div>
         {% endif %}
-    </div>
-</section>
+    </section>
 
-<section>
-    <h2>More than just a game.</h2>
-
-    <p>
-        Everything you need to take part in the amateur tennis community.
-    </p>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
-
-        <div class="card">
-            <h3>01. Compete</h3>
-            <p>
-                Discover upcoming tournaments and register to compete
-                against other amateur players.
-            </p>
-            <a href="{% url 'tournament-list' %}">Find tournaments →</a>
-        </div>
-
-        <div class="card">
-            <h3>02. Improve</h3>
-            <p>
-                Follow match results, explore player rankings and keep
-                track of your tennis progress.
-            </p>
-            <a href="{% url 'ranking-list' %}">Explore rankings →</a>
-        </div>
-
-        <div class="card">
-            <h3>03. Connect</h3>
-            <p>
-                Meet other players, join conversations and become
-                part of the CourtSide community.
-            </p>
-            {% if user.is_authenticated %}
-                <a href="{% url 'notification-list' %}">View notifications →</a>
-            {% else %}
-                <a href="{% url 'register' %}">Join the community →</a>
-            {% endif %}
-        </div>
-
-    </div>
-</section>
-
-<section class="card">
-    {% if user.is_authenticated %}
-        <span class="badge">PLAYER AREA</span>
-
-        <h2>Welcome back, {{ user.username }}!</h2>
-
-        <p>
-            Your next match could be just around the corner.
-            Explore tournaments and keep building your tennis journey.
-        </p>
-
-        <a href="{% url 'profile' %}" class="button">
-            View My Profile
-        </a>
-    {% else %}
-        <span class="badge">GET STARTED</span>
-
-        <h2>Your next tennis challenge starts here.</h2>
-
-        <p>
-            Create your free account, discover tournaments
-            and take your first step into the CourtSide community.
-        </p>
-
-        <div style="
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 16px;
-            margin-top: 20px;
-        ">
-            <a href="{% url 'register' %}" class="button">
-                Create Account
-            </a>
-
-            <a href="{% url 'login' %}" class="button"
-               style="background: #e6f0e9; color: #173c2e;">
-                Log In
-            </a>
-        </div>
-    {% endif %}
-</section>
-
-
+</div>
 {% endblock %}

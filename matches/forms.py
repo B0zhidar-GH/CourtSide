@@ -200,15 +200,47 @@ class MatchResultForm(forms.Form):
         super().__init__(*args, **kwargs)
 
         if match is not None:
+            player1_name = (
+                    match.player1.get_full_name().strip()
+                    or match.player1.username
+            )
+            player2_name = (
+                    match.player2.get_full_name().strip()
+                    or match.player2.username
+            )
 
-            player1_name = (match.player1.get_full_name().strip() or match.player1.username)
-            player2_name = (match.player2.get_full_name().strip() or match.player2.username)
+            self.fields['player1'] = forms.CharField(
+                label='Player 1',
+                initial=player1_name,
+                disabled=True,
+                required=False,
+            )
+
+            self.fields['player2'] = forms.CharField(
+                label='Player 2',
+                initial=player2_name,
+                disabled=True,
+                required=False,
+            )
+
+            self.order_fields([
+                'player1',
+                'player2',
+                'set1_player1',
+                'set1_player2',
+                'set2_player1',
+                'set2_player2',
+                'set3_player1',
+                'set3_player2',
+            ])
 
             for number in range(1, 4):
-
-                self.fields[f'set{number}_player1'].label = (f"Set {number} - {player1_name}'s games")
-                self.fields[f'set{number}_player2'].label = (f"Set {number} - {player2_name}'s games")
-
+                self.fields[f'set{number}_player1'].label = (
+                    f"Set {number} - {player1_name}'s games"
+                )
+                self.fields[f'set{number}_player2'].label = (
+                    f"Set {number} - {player2_name}'s games"
+                )
 
     set1_player1 = forms.IntegerField(
         min_value=0,

@@ -1,23 +1,237 @@
+
 {% extends "base.html" %}
 
 {% block title %}Register for Tournament | CourtSide{% endblock %}
 
+{% block extra_css %}
+<style>
+    .tournament-register-page {
+        max-width: 700px;
+        margin: 45px auto 65px;
+        padding: 0 18px;
+    }
+
+    .tournament-register-card {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 20px;
+        padding: clamp(25px, 5vw, 42px);
+        box-shadow: 0 10px 30px rgba(16, 43, 33, 0.055);
+    }
+
+    .tournament-register-eyebrow {
+        color: #63836f;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+    }
+
+    .tournament-register-card h1 {
+        color: #173c2e;
+        font-size: clamp(1.8rem, 5vw, 2.4rem);
+        letter-spacing: -0.045em;
+        line-height: 1.2;
+        margin: 0 0 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .tournament-register-description {
+        color: #718078;
+        line-height: 1.7;
+        margin: 0 0 25px;
+    }
+
+    .tournament-register-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: #f0f6f1;
+        border: 1px solid #e0ebe2;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 28px;
+        color: #42634d;
+        font-size: 0.88rem;
+        line-height: 1.6;
+    }
+
+    .tournament-register-info-icon {
+        color: #39704b;
+        font-weight: 800;
+        font-size: 1.1rem;
+    }
+
+    .tournament-register-form p {
+        margin: 0 0 21px;
+    }
+
+    .tournament-register-form label {
+        display: block;
+        color: #31523e;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .tournament-register-form input:not([type="checkbox"]):not([type="radio"]),
+    .tournament-register-form select,
+    .tournament-register-form textarea {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #dce6de;
+        border-radius: 9px;
+        background: #fbfdfb;
+        color: #243b2e;
+        font: inherit;
+        font-size: 0.95rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .tournament-register-form input:focus,
+    .tournament-register-form select:focus,
+    .tournament-register-form textarea:focus {
+        outline: none;
+        border-color: #5b966e;
+        box-shadow: 0 0 0 3px rgba(91, 150, 110, 0.13);
+    }
+
+    .tournament-register-form textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .tournament-register-form input[type="checkbox"],
+    .tournament-register-form input[type="radio"] {
+        accent-color: #24543b;
+    }
+
+    .tournament-register-form .helptext {
+        display: block;
+        color: #87938b;
+        font-size: 0.81rem;
+        line-height: 1.5;
+        margin-top: 6px;
+    }
+
+    .tournament-register-form .errorlist {
+        color: #b43e38;
+        font-size: 0.85rem;
+        margin: 7px 0 0;
+        padding-left: 20px;
+    }
+
+    .tournament-register-form ul {
+        padding-left: 20px;
+        color: #718078;
+        font-size: 0.83rem;
+    }
+
+    .tournament-register-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 23px;
+        border-top: 1px solid #edf1ed;
+    }
+
+    .tournament-register-submit,
+    .tournament-register-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 12px 20px;
+        border-radius: 9px;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .tournament-register-submit {
+        border: none;
+        background: #1d4935;
+        color: #fff;
+    }
+
+    .tournament-register-submit:hover {
+        background: #286346;
+        transform: translateY(-1px);
+    }
+
+    .tournament-register-cancel {
+        background: #edf3ee;
+        border: 1px solid #dce8df;
+        color: #28563b;
+    }
+
+    .tournament-register-cancel:hover {
+        background: #e0ebe2;
+        color: #173c2e;
+    }
+
+    @media (max-width: 520px) {
+        .tournament-register-page {
+            margin: 25px auto 45px;
+        }
+
+        .tournament-register-actions {
+            flex-direction: column;
+        }
+
+        .tournament-register-submit,
+        .tournament-register-cancel {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section>
-    <h2>Register for {{ tournament.name }}</h2>
+<div class="tournament-register-page">
+    <section class="tournament-register-card">
 
-    <p>Do you want to apply to join this tournament?</p>
+        <p class="tournament-register-eyebrow">Join the competition</p>
 
-    <form method="post">
-        {% csrf_token %}
+        <h1>Register for {{ tournament.name }}</h1>
 
-        {{ form.as_p }}
+        <p class="tournament-register-description">
+            You're one step closer to getting on the court.
+            Review the information below and submit your application.
+        </p>
 
-        <button type="submit">Apply to Tournament</button>
-    </form>
+        <div class="tournament-register-info">
+            <span class="tournament-register-info-icon" aria-hidden="true">i</span>
+            <span>
+                Do you want to apply to join this tournament?
+                Submit your application below.
+            </span>
+        </div>
 
-    <a href="{% url 'tournament-detail' tournament.pk %}">
-        Cancel
-    </a>
-</section>
+        <form method="post" class="tournament-register-form">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="tournament-register-actions">
+                <button type="submit" class="tournament-register-submit">
+                    Apply to Tournament
+                </button>
+
+                <a href="{% url 'tournament-detail' tournament.pk %}"
+                   class="tournament-register-cancel">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </section>
+</div>
 {% endblock %}
