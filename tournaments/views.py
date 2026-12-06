@@ -24,6 +24,8 @@ from asgiref.sync import async_to_sync
 
 from notifications.tasks import send_notification
 
+from django.contrib.auth.models import Group
+
 # Create your views here.
 
 class HomeView(TemplateView):
@@ -115,7 +117,12 @@ class TournamentCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.organizer = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+
+        organizers_group = Group.objects.get(name='Organizers')
+        self.request.user.groups.add(organizers_group)
+
+        return response
 
 class TournamentUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 

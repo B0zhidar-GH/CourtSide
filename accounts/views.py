@@ -10,6 +10,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from .forms import RegisterForm, PlayerProfileForm
 from .models import PlayerProfile
 
+from django.contrib.auth.models import Group
+
 # Create your views here.
 
 class RegisterView(FormView):
@@ -21,6 +23,9 @@ class RegisterView(FormView):
     def form_valid(self, form):
 
         user = form.save()
+
+        players_group = Group.objects.get(name='Players')
+        user.groups.add(players_group)
 
         PlayerProfile.objects.create(user=user)
 
