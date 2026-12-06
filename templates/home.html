@@ -1,37 +1,126 @@
+
 {% extends "base.html" %}
 
 {% block title %}Home | CourtSide{% endblock %}
 
 {% block content %}
-<section>
-    <h2>Welcome to CourtSide</h2>
 
-    <p>
-        Discover amateur tennis tournaments, compete with other players,
-        and follow your tennis journey.
+<section class="card">
+    <span class="badge">YOUR TENNIS COMMUNITY</span>
+
+    <h1 style="font-size: clamp(2.5rem, 6vw, 4rem); max-width: 750px; margin-top: 20px;">
+        Every match is a new opportunity.
+    </h1>
+
+    <p style="font-size: 1.15rem; max-width: 650px;">
+        Discover tournaments, challenge yourself, follow your progress
+        and connect with players who share your passion for tennis.
     </p>
 
-    <a href="{% url 'tournament-list' %}">
-        Explore Tournaments
-    </a>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px;">
+        <a href="{% url 'tournament-list' %}" class="button">
+            Explore Tournaments
+        </a>
+
+        {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="button"
+               style="background: #e6f0e9; color: #173c2e;">
+                Join CourtSide
+            </a>
+        {% else %}
+            <a href="{% url 'profile' %}" class="button"
+               style="background: #e6f0e9; color: #173c2e;">
+                My Player Profile
+            </a>
+        {% endif %}
+    </div>
 </section>
 
 <section>
+    <h2>More than just a game.</h2>
+
+    <p>
+        Everything you need to take part in the amateur tennis community.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
+
+        <div class="card">
+            <h3>01. Compete</h3>
+            <p>
+                Discover upcoming tournaments and register to compete
+                against other amateur players.
+            </p>
+            <a href="{% url 'tournament-list' %}">Find tournaments →</a>
+        </div>
+
+        <div class="card">
+            <h3>02. Improve</h3>
+            <p>
+                Follow match results, explore player rankings and keep
+                track of your tennis progress.
+            </p>
+            <a href="{% url 'ranking-list' %}">Explore rankings →</a>
+        </div>
+
+        <div class="card">
+            <h3>03. Connect</h3>
+            <p>
+                Meet other players, join conversations and become
+                part of the CourtSide community.
+            </p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'notification-list' %}">View notifications →</a>
+            {% else %}
+                <a href="{% url 'register' %}">Join the community →</a>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+<section class="card">
     {% if user.is_authenticated %}
+        <span class="badge">PLAYER AREA</span>
+
         <h2>Welcome back, {{ user.username }}!</h2>
 
-        <p>Ready to play some tennis?</p>
+        <p>
+            Your next match could be just around the corner.
+            Explore tournaments and keep building your tennis journey.
+        </p>
 
-        <a href="{% url 'profile' %}">
-            View My Player Profile
+        <a href="{% url 'profile' %}" class="button">
+            View My Profile
         </a>
     {% else %}
-        <h2>Join the Community</h2>
+        <span class="badge">GET STARTED</span>
 
-        <p>Create an account to register for tournaments.</p>
+        <h2>Your next tennis challenge starts here.</h2>
 
-        <a href="{% url 'register' %}">Create Account</a>
-        <a href="{% url 'login' %}">Log In</a>
+        <p>
+            Create your free account, discover tournaments
+            and take your first step into the CourtSide community.
+        </p>
+
+        <div style="
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin-top: 20px;
+        ">
+            <a href="{% url 'register' %}" class="button">
+                Create Account
+            </a>
+
+            <a href="{% url 'login' %}" class="button"
+               style="background: #e6f0e9; color: #173c2e;">
+                Log In
+            </a>
+        </div>
     {% endif %}
 </section>
+
+
 {% endblock %}

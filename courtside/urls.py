@@ -15,11 +15,20 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+#from django.http import HttpResponse
 from django.urls import path, include
 
 import tournaments
 
+'''def test_500(request):
+    raise Exception("Temporary 500 error test")'''
+
 urlpatterns = [
+
+
+    #path('test-500/', test_500),''''''
+
+
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('', include('tournaments.urls')),
