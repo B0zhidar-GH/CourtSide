@@ -255,7 +255,7 @@ def manage_registration(request, pk, registration_pk):
                 message,
             )
 
-    if registration.status != TournamentRegistration.Status.REJECTED:
+    elif registration.status != TournamentRegistration.Status.REJECTED:
         registration.status = TournamentRegistration.Status.REJECTED
         registration.save(update_fields=['status'])
 
