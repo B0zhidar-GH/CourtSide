@@ -1,257 +1,235 @@
-
 {% extends "base.html" %}
 
 {% block title %}Player Rankings | CourtSide{% endblock %}
 
-{% block content %}
-<div class="container py-5">
+{% block extra_css %}
+<style>
+    .ranking-page {
+        padding: 35px 0 50px;
+        color: #102b21;
+    }
 
-    <style>
+    /* Header */
+    .ranking-header {
+        background: linear-gradient(135deg, #102d26, #1d5945);
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 35px;
+        margin-bottom: 30px;
+    }
+
+    .ranking-header h1 {
+        color: #ffffff;
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+    }
+
+    .ranking-header p {
+        color: #d1e5dc;
+        line-height: 1.7;
+    }
+
+    .ranking-header .ranking-eyebrow {
+        color: #d7ed9b;
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    /* Section heading */
+    .ranking-section-heading {
+        margin-bottom: 20px;
+    }
+
+    .ranking-section-heading h2 {
+        color: #102b21;
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .ranking-section-heading p {
+        color: #68766d;
+        margin: 0;
+    }
+
+    /* Leaderboard */
+    .leaderboard-card {
+        background: #ffffff;
+        color: #102b21;
+        border: 1px solid #e3eae5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .leaderboard-card .card-header {
+        background: #ffffff;
+        color: #102b21;
+        border-bottom: 1px solid #e3eae5;
+        padding: 20px;
+    }
+
+    .leaderboard-card .card-header h3 {
+        color: #102b21;
+    }
+
+    .leaderboard-card .card-header p {
+        color: #68766d;
+    }
+
+    .leaderboard-table {
+        margin-bottom: 0;
+        color: #263d30;
+    }
+
+    .leaderboard-table thead th {
+        background: #f3f6f4;
+        color: #52635a;
+        font-size: .8rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        white-space: nowrap;
+        padding: 15px;
+        border-bottom: 1px solid #e3eae5;
+    }
+
+    .leaderboard-table tbody td {
+        background: #ffffff;
+        color: #263d30;
+        padding: 15px;
+        vertical-align: middle;
+    }
+
+    .leaderboard-table tbody tr:hover td {
+        background: #f5f8f5;
+        color: #102b21;
+    }
+
+    /* Rank number */
+    .rank-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #edf2ef;
+        color: #174d35;
+        font-weight: 800;
+    }
+
+    .rank-number.first {
+        background: #fff3cd;
+        color: #805d00;
+    }
+
+    .rank-number.second {
+        background: #e8edf2;
+        color: #536273;
+    }
+
+    .rank-number.third {
+        background: #f5e5d9;
+        color: #8b5030;
+    }
+
+    /* Player links */
+    .player-link {
+        color: #183e30;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .player-link:hover {
+        color: #198754;
+        text-decoration: underline;
+    }
+
+    /* Points */
+    .points-badge {
+        display: inline-block;
+        background: #e4f3e9;
+        color: #176b3b;
+        padding: 6px 11px;
+        border-radius: 8px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .win-rate {
+        font-weight: 700;
+        color: #198754 !important;
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: #68766d;
+    }
+
+    .empty-state h3 {
+        color: #102b21;
+    }
+
+    .empty-state p {
+        color: #68766d;
+    }
+
+    /* Responsive */
+    @media (max-width: 576px) {
         .ranking-header {
-            background: linear-gradient(135deg, #102d26, #1d5945);
-            color: white;
-            border-radius: 18px;
-            padding: 35px;
-            margin-bottom: 30px;
+            padding: 25px 20px;
         }
 
-        .ranking-header p {
-            color: #d1e5dc;
+        .ranking-header h1 {
+            font-size: 1.8rem;
         }
 
-        .season-select {
-            max-width: 260px;
-        }
-
-        .podium-card {
-            border: 0;
-            border-radius: 16px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
-            text-align: center;
-            height: 100%;
-        }
-
-        .podium-card.first {
-            border-top: 5px solid #e6b83f;
-        }
-
-        .podium-card.second {
-            border-top: 5px solid #9ba8b5;
-        }
-
-        .podium-card.third {
-            border-top: 5px solid #bd8055;
-        }
-
-        .podium-position {
-            font-size: 30px;
-            margin-bottom: 8px;
-        }
-
-        .podium-points {
-            color: #198754;
-            font-size: 1.2rem;
-            font-weight: 700;
-        }
-
-        .leaderboard-card {
-            border: 0;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
-        }
-
-        .leaderboard-card .card-header {
-            background: white;
-            padding: 20px;
-        }
-
-        .leaderboard-table {
-            margin-bottom: 0;
-        }
-
-        .leaderboard-table thead th {
-            background: #f3f6f4;
-            color: #52635a;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            white-space: nowrap;
-            padding: 15px;
-        }
-
+        .leaderboard-table thead th,
         .leaderboard-table tbody td {
-            padding: 15px;
-            vertical-align: middle;
+            padding: 12px 10px;
         }
+    }
+</style>
+{% endblock %}
 
-        .rank-number {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: #edf2ef;
-            font-weight: 700;
-        }
+{% block content %}
+<div class="container ranking-page">
 
-        .player-link {
-            color: #183e30;
-            font-weight: 600;
-            text-decoration: none;
-        }
+    <section class="ranking-header">
+        <p class="ranking-eyebrow">CourtSide · Competition</p>
 
-        .player-link:hover {
-            color: #198754;
-            text-decoration: underline;
-        }
+        <h1 class="fw-bold mb-2">Player Rankings</h1>
 
-        .points-badge {
-            display: inline-block;
-            background: #e4f3e9;
-            color: #176b3b;
-            padding: 6px 11px;
-            border-radius: 8px;
-            font-weight: 700;
-        }
+        <p class="mb-0">
+            The official CourtSide leaderboard.
+            Follow player performance, tournament points,
+            wins, and overall rankings.
+        </p>
+    </section>
 
-        .win-rate {
-            font-weight: 600;
-            color: #198754;
-        }
+    <section>
+        <div class="ranking-section-heading">
+            <h2>Leaderboard</h2>
+            <p>
+                Players are ranked by points, followed by wins.
+                Select a player's name to view their profile.
+            </p>
+        </div>
 
-        .empty-state {
-            text-align: center;
-            padding: 45px 20px;
-            color: #6c757d;
-        }
+        <div class="card leaderboard-card">
 
-        @media (max-width: 576px) {
-            .ranking-header {
-                padding: 25px 20px;
-            }
-
-            .ranking-header h1 {
-                font-size: 1.8rem;
-            }
-        }
-    </style>
-
-    <div class="ranking-header">
-        <div class="d-flex flex-column flex-md-row
-                    justify-content-between align-items-md-center gap-3">
-            <div>
-                <h1 class="fw-bold mb-2">Player Rankings</h1>
-                <p class="mb-0">
-                    The leaderboard of CourtSide.
-                    Track players and their tournament performance.
+            <div class="card-header">
+                <h3 class="h5 fw-bold mb-1">Overall Player Rankings</h3>
+                <p class="small mb-0">
+                    CourtSide player statistics and standings
                 </p>
             </div>
 
-            <div class="text-md-end">
-                <div class="small text-uppercase mb-1">Current season</div>
-                <div class="fs-4 fw-bold">
-                    {% if selected_season %}
-                        {{ selected_season.name }}
-                    {% else %}
-                        No season
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {% if seasons %}
-
-        <div class="d-flex flex-column flex-md-row
-                    justify-content-between align-items-md-end gap-3 mb-4">
-            <div>
-                <h2 class="h4 fw-bold mb-1">Leaderboard</h2>
-                <p class="text-muted mb-0">
-                    Rankings are ordered by points, then wins.
-                </p>
-            </div>
-
-            <form method="get">
-                <label for="season" class="form-label fw-semibold">
-                    Select season
-                </label>
-                <select name="season" id="season"
-                        class="form-select season-select"
-                        onchange="this.form.submit()">
-                    {% for season in seasons %}
-                        <option value="{{ season.pk }}"
-                            {% if selected_season.pk == season.pk %}selected{% endif %}>
-                            {{ season.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </form>
-        </div>
-
-        {% if entries %}
-
-            <div class="row g-3 mb-4">
-                {% for entry in entries|slice:":3" %}
-                    <div class="col-md-4">
-                        <div class="card podium-card
-                            {% if forloop.counter == 1 %}first
-                            {% elif forloop.counter == 2 %}second
-                            {% else %}third{% endif %}">
-                            <div class="card-body p-4">
-                                <div class="podium-position">
-                                    {% if forloop.counter == 1 %}
-                                        🥇
-                                    {% elif forloop.counter == 2 %}
-                                        🥈
-                                    {% else %}
-                                        🥉
-                                    {% endif %}
-                                </div>
-
-                                <div class="text-muted small mb-2">
-                                    {% if forloop.counter == 1 %}
-                                        1ST PLACE
-                                    {% elif forloop.counter == 2 %}
-                                        2ND PLACE
-                                    {% else %}
-                                        3RD PLACE
-                                    {% endif %}
-                                </div>
-
-                                <h3 class="h5 fw-bold mb-2">
-                                    <a href="{% url 'player-ranking' player_pk=entry.player.pk %}"
-                                       class="player-link">
-                                        {% if entry.player.get_full_name %}
-                                            {{ entry.player.get_full_name }}
-                                        {% else %}
-                                            {{ entry.player.username }}
-                                        {% endif %}
-                                    </a>
-                                </h3>
-
-                                <div class="podium-points">
-                                    {{ entry.points }} points
-                                </div>
-
-                                <div class="text-muted small mt-2">
-                                    {{ entry.wins }} wins
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-
-            <div class="card leaderboard-card">
-                <div class="card-header">
-                    <h2 class="h5 fw-bold mb-1">Full rankings</h2>
-                    <p class="text-muted small mb-0">
-                        All ranked players in this season
-                    </p>
-                </div>
-
+            {% if entries %}
                 <div class="table-responsive">
                     <table class="table table-hover leaderboard-table">
                         <thead>
@@ -270,7 +248,11 @@
                             {% for entry in entries %}
                                 <tr>
                                     <td>
-                                        <span class="rank-number">
+                                        <span class="rank-number
+                                            {% if forloop.counter == 1 %}first
+                                            {% elif forloop.counter == 2 %}second
+                                            {% elif forloop.counter == 3 %}third
+                                            {% endif %}">
                                             {{ forloop.counter }}
                                         </span>
                                     </td>
@@ -293,8 +275,11 @@
                                     </td>
 
                                     <td>{{ entry.matches_played }}</td>
+
                                     <td>{{ entry.wins }}</td>
+
                                     <td>{{ entry.losses }}</td>
+
                                     <td class="win-rate">
                                         {{ entry.win_percentage }}%
                                     </td>
@@ -303,32 +288,22 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
 
-        {% else %}
-            <div class="card leaderboard-card">
+            {% else %}
                 <div class="empty-state">
                     <div class="display-5 mb-3">🎾</div>
+
                     <h3 class="h5 fw-bold">No rankings yet</h3>
+
                     <p class="mb-0">
-                        There are no ranking entries for this season.
-                        Check back after tournaments have been played.
+                        There are currently no ranking entries.
+                        Check back after tournaments have been completed.
                     </p>
                 </div>
-            </div>
-        {% endif %}
+            {% endif %}
 
-    {% else %}
-        <div class="card leaderboard-card">
-            <div class="empty-state">
-                <div class="display-5 mb-3">🎾</div>
-                <h3 class="h5 fw-bold">No ranking seasons available</h3>
-                <p class="mb-0">
-                    Ranking seasons have not been created yet.
-                </p>
-            </div>
         </div>
-    {% endif %}
+    </section>
 
 </div>
 {% endblock %}

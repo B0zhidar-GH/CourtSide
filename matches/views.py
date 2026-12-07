@@ -1,15 +1,9 @@
-from mimetypes import inited
-from multiprocessing import context
-
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import CreateView, ListView, FormView, UpdateView
-from django.urls import reverse
-from pip._internal.utils import retry
 
-import community
 from tournaments.models import Tournament
 from .forms import MatchForm, MatchResultForm, MatchUpdateForm
 from .models import Match, MatchSet

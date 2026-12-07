@@ -1,7 +1,3 @@
-from urllib import response
-
-from django.test import TestCase
-
 # Create your tests here.
 
 from rest_framework.test import APITestCase
@@ -78,6 +74,6 @@ class TournamentAPITests(APITestCase):
     def test_tournament_detail_does_not_allow_delete(self):
 
         response = self.client.delete(self.detail_url)
-        
+
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 

@@ -1,5 +1,3 @@
-from lib2to3.fixes.fix_input import context
-
 from django.db.models import Q, Count
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import (TemplateView, ListView, DetailView, CreateView,
@@ -11,13 +9,9 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.urls import reverse_lazy, reverse
 
-import tournaments
-#from django
-
 from .models import Tournament, TournamentRegistration
 from .forms import TournamentForm, TournamentRegistrationForm
 
-from community.models import Comment
 from community.forms import CommentForm
 
 from asgiref.sync import async_to_sync

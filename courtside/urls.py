@@ -25,10 +25,6 @@ import tournaments
 
 urlpatterns = [
 
-
-    #path('test-500/', test_500),''''''
-
-
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('', include('tournaments.urls')),

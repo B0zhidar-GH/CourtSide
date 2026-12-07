@@ -1,6 +1,3 @@
-import profile
-
-from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.views.generic import FormView, UpdateView
 from django.urls import reverse_lazy
@@ -12,7 +9,6 @@ from .models import PlayerProfile
 
 from django.contrib.auth.models import Group
 
-# Create your views here.
 
 class RegisterView(FormView):
 

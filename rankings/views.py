@@ -1,9 +1,5 @@
-from lib2to3.fixes.fix_input import context
-
-from django.db.models import Model
 from django.views.generic import ListView, DetailView
 
-from accounts.models import Account
 from tournaments.models import Tournament
 from .models import RankingEntry, RankingSeason, TournamentAward
 from django.contrib.auth import get_user_model
@@ -11,7 +7,6 @@ from django.contrib.auth import get_user_model
 Account = get_user_model()
 
 # Create your views here.
-
 
 class RankingListView(ListView):
     model = RankingEntry

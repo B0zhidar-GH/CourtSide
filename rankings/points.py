@@ -1,5 +1,3 @@
-from importlib.metadata import distribution
-
 POINTS = {
 
     250: {
