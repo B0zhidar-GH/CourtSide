@@ -141,13 +141,10 @@ class MatchResultView(LoginRequiredMixin, FormView):
             round_number = self.match.round_number
             tournament = self.match.tournament
 
-            # CORRECTION: Save the result inside the transaction.
             form.save_result(self.match)
 
-            # Advance the bracket after saving the result.
             advance_tournament(tournament, round_number)
 
-            # CORRECTION: Check whether every tournament match is completed.
             unfinished_matches = Match.objects.filter(
                 tournament=tournament
             ).exclude(

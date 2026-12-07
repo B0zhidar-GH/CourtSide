@@ -7,6 +7,30 @@ from .models import RankingEntry, RankingSeason, TournamentAward
 from .points import get_points
 
 
+
+
+def get_overall_season(tournament):
+    season = RankingSeason.objects.filter(
+        name="Overall Rankings"
+    ).order_by("pk").first()
+
+    if season is None:
+        return RankingSeason.objects.create(
+            name="Overall Rankings",
+            start_date=tournament.start_date,
+            end_date=tournament.end_date,
+        )
+
+    new_start = min(season.start_date, tournament.start_date)
+    new_end = max(season.end_date, tournament.end_date)
+
+    if new_start != season.start_date or new_end != season.end_date:
+        season.start_date = new_start
+        season.end_date = new_end
+        season.save(update_fields=["start_date", "end_date"])
+
+    return season
+
 @transaction.atomic
 def update_season_statistics(season):
 
@@ -77,17 +101,7 @@ def award_tournament_points(tournament):
                 "A match winner must be one of its two participants!"
             )
 
-    seasons = RankingSeason.objects.filter(
-        start_date__lte=tournament.start_date,
-        end_date__gte=tournament.end_date,
-    )
-
-    if seasons.count() != 1:
-        raise ValueError(
-            "The tournament must belong to exactly one ranking season!"
-        )
-
-    season = seasons.first()
+    season = get_overall_season(tournament)
 
     rounds = {}
 
