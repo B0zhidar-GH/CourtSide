@@ -23,6 +23,7 @@ from community.forms import CommentForm
 from asgiref.sync import async_to_sync
 
 from notifications.tasks import send_notification
+from  notifications.models import Notification
 
 from django.contrib.auth.models import Group
 
@@ -242,21 +243,33 @@ def manage_registration(request, pk, registration_pk):
             registration.status = TournamentRegistration.Status.APPROVED
             registration.save(update_fields=['status'])
 
-            async_to_sync(send_notification)(
-                registration.player_id,
-                'Your tournament application has been approved!'
+            message = 'Your tournament application has been approved!'
+
+            Notification.objects.create(
+                recipient_id=registration.player_id,
+                message=message,
             )
-
-    elif action == 'reject':
-
-        if registration.status != TournamentRegistration.Status.REJECTED:
-            registration.status = TournamentRegistration.Status.REJECTED
-            registration.save(update_fields=['status'])
 
             async_to_sync(send_notification)(
                 registration.player_id,
-                'Your tournament application has been rejected.'
+                message,
             )
+
+    if registration.status != TournamentRegistration.Status.REJECTED:
+        registration.status = TournamentRegistration.Status.REJECTED
+        registration.save(update_fields=['status'])
+
+        message = 'Your tournament application has been rejected.'
+
+        Notification.objects.create(
+            recipient_id=registration.player_id,
+            message=message,
+        )
+
+        async_to_sync(send_notification)(
+            registration.player_id,
+            message,
+        )
 
     return redirect('tournament-registrations', pk=tournament.pk)
 
